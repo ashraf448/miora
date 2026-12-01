@@ -58,7 +58,7 @@ export default function Navbar() {
 
   const currentUser = useAuth((s) => s.currentUser);
   const logout = useAuth((s) => s.logoutHandler);
-  const firstName = currentUser?.userName?.trim().split(" ")[0];
+  const firstName = currentUser?.firstName?.trim() || currentUser?.userName?.trim().split(" ")[0];
 
   // ظل أقوى لما المستخدم ينزل بالصفحة
   useEffect(() => {
@@ -81,7 +81,7 @@ export default function Navbar() {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-3 z-50 mx-auto w-full max-w-[88rem] px-4">
+    <header className="sticky top-3 z-50 mx-auto w-full max-w-352 px-4">
       <motion.nav
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -106,15 +106,23 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           {currentUser ? (
             <div className="flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="grid h-9 w-9 place-items-center rounded-full bg-(--color-primary) text-base font-bold text-white"
+              <Link
+                to="/account"
+                onMouseEnter={() => preloadRoute("/account")}
+                aria-label="حسابي"
+                title="حسابي"
+                className="flex items-center gap-2"
               >
-                {firstName?.[0] ?? "م"}
-              </span>
-              <span className="hidden text-[15px] font-medium text-(--color-ink) xl:block">
-                أهلًا، {firstName}
-              </span>
+                <span
+                  aria-hidden="true"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-(--color-primary) text-base font-bold text-white"
+                >
+                  {firstName?.[0] ?? "م"}
+                </span>
+                <span className="hidden text-[15px] font-medium text-(--color-ink) xl:block">
+                  أهلًا، {firstName}
+                </span>
+              </Link>
               <button
                 type="button"
                 onClick={logout}
@@ -215,16 +223,24 @@ export default function Navbar() {
 
                 <div className="mt-auto flex flex-col gap-3 pt-6">
                   {currentUser ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        logout();
-                        setMenuOpen(false);
-                      }}
-                      className="rounded-xl border border-(--color-border) px-5 py-3 font-bold transition hover:border-(--color-primary) hover:text-(--color-primary)"
-                    >
-                      تسجيل الخروج
-                    </button>
+                    <>
+                      <Link
+                        to="/account"
+                        className="rounded-xl bg-(--color-primary) px-5 py-3 text-center font-bold text-white"
+                      >
+                        حسابي
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          logout();
+                          setMenuOpen(false);
+                        }}
+                        className="rounded-xl border border-(--color-border) px-5 py-3 font-bold transition hover:border-(--color-primary) hover:text-(--color-primary)"
+                      >
+                        تسجيل الخروج
+                      </button>
+                    </>
                   ) : (
                     <>
                       <Link

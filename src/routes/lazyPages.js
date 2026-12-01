@@ -24,6 +24,7 @@ export const Register             = lazyPage(() => import("../pages/Auth/Registe
 export const ForgotPassword       = lazyPage(() => import("../pages/Auth/ForgotPassword"));
 export const VerifyOtp            = lazyPage(() => import("../pages/Auth/VerifyOtp"));
 export const ResetPassword        = lazyPage(() => import("../pages/Auth/ResetPassword"));
+export const Account              = lazyPage(() => import("../pages/Account/Account"));
 
 const byPath = {
   "/": Home,
@@ -39,6 +40,7 @@ const byPath = {
   "/login": Login,
   "/register": Register,
   "/forgot-password": ForgotPassword,
+  "/account": Account,
 };
 
 export const preloadRoute = (path) => {

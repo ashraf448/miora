@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { FaPlay, FaPause, FaRotateLeft } from "react-icons/fa6";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
+import useLocalStorage from "../../hooks/useLocalStorage";
 import { Reveal } from "../../common/Motion/Reveal";
 
 const techniques = [
@@ -46,6 +47,16 @@ function Breathing() {
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [remaining, setRemaining] = useState(techniques[0].phases[0].seconds);
   const [cycles, setCycles] = useState(0);
+  const [, setActivity] = useLocalStorage("miora-relax-activity", { breathing: {} });
+
+  // جلسة تنفس = المستخدم كمّل دورة واحدة على الأقل (بتظهر في صفحة حسابي)
+  useEffect(() => {
+    if (cycles !== 1) return;
+    setActivity((a) => {
+      const breathing = a?.breathing ?? {};
+      return { ...a, breathing: { ...breathing, [techId]: (Number(breathing[techId]) || 0) + 1 } };
+    });
+  }, [cycles, techId, setActivity]);
 
   const tech = techniques.find((t) => t.id === techId);
   const phase = tech.phases[phaseIndex];
@@ -237,6 +248,8 @@ const recapSteps = challengeSteps.filter((s) => s.key === "evidence" || s.key ==
 function ThoughtChallenge() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState(emptyAnswers);
+  const [, setSavedResult] = useLocalStorage("miora-thought-result", null);
+  const [justSaved, setJustSaved] = useState(false);
 
   const finished = index === challengeSteps.length;
   const step = challengeSteps[index];
@@ -247,13 +260,20 @@ function ThoughtChallenge() {
   const restart = () => {
     setAnswers(emptyAnswers);
     setIndex(0);
+    setJustSaved(false);
+  };
+
+  // الحفظ اختياري وعلى جهاز المستخدم بس (localStorage)
+  const saveResult = () => {
+    setSavedResult({ thought: answers.thought, reframe: answers.reframe, savedAt: new Date().toISOString() });
+    setJustSaved(true);
   };
 
   return (
     <div className="mx-auto max-w-2xl">
       <h2 className="text-2xl font-bold">تحدّي الفكرة</h2>
       <p className="mt-3 leading-8 text-(--color-muted)">
-        تمرين من العلاج المعرفي السلوكي: بتفحص الفكرة المضايقاك بدل ما تصدّقها على طول، وتوصل لجملة أهدى. اللي بتختاره وبتكتبه بيفضل في الصفحة دي بس ومش بيتحفظ.
+        تمرين من العلاج المعرفي السلوكي: بتفحص الفكرة المضايقاك بدل ما تصدّقها على طول، وتوصل لجملة أهدى. اللي بتكتبه بيفضل في الصفحة دي، ومش بيتحفظ غير لو اخترت تحفظ النتيجة في الآخر (على جهازك بس).
       </p>
 
       <div
@@ -294,6 +314,14 @@ function ThoughtChallenge() {
             </div>
             <p className="text-center text-(--color-muted)">أحسنت 🌿 ارجع للجملة دي كل ما الفكرة القديمة تيجي تاني.</p>
             <div className="flex flex-wrap items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={saveResult}
+                disabled={justSaved}
+                className="rounded-full border border-(--color-primary) px-6 py-3 font-bold text-(--color-primary) transition hover:bg-(--color-primary-soft) disabled:cursor-default disabled:opacity-60"
+              >
+                {justSaved ? "تم الحفظ على هذا الجهاز ✓" : "احفظ النتيجة على هذا الجهاز"}
+              </button>
               <Link to="/journal" className="rounded-full bg-(--color-primary) px-6 py-3 font-bold text-white transition hover:bg-(--color-primary-dark)">
                 اكتبها في مذكراتك
               </Link>
@@ -404,7 +432,8 @@ function ThoughtChallenge() {
 
 export default function Relax() {
   useDocumentTitle("تمارين الاسترخاء");
-  const [tab, setTab] = useState("breathing");
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(() => (params.get("tab") === "challenge" ? "challenge" : "breathing"));
   const tabs = [
     { id: "breathing", label: "تمرين التنفس" },
     { id: "challenge", label: "تحدّي الفكرة" },

@@ -103,6 +103,9 @@ export const assessments = [
 
 export const getAssessment = (id) => assessments.find((a) => a.id === id);
 
+/** عدد مرات إكمال التقييم (النتايج المحفوظة قبل العدّاد بتتحسب مرة واحدة) */
+export const getCompletionCount = (entry) => Number(entry?.count) || (entry?.at ? 1 : 0);
+
 /** نحسب النسبة المئوية ونرجّع الفئة المناسبة */
 export function evaluate(assessment, answers) {
   const max = assessment.questions.length * 4;

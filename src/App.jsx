@@ -1,13 +1,11 @@
-import { Suspense, useEffect } from "react";
+import { Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
-import { Toaster } from "react-hot-toast";
 
 import Layout from "./layout/Layout";
 import AuthLayout from "./pages/Auth/AuthLayout";
 import ErrorPage from "./common/ErrorPage/ErrorPage";
 import PageSkeleton from "./common/Skeleton/PageSkeleton";
-import useAuth from "./zustand/AuthSlice";
 import {
   Home,
   Addiction,
@@ -27,6 +25,7 @@ import {
   ForgotPassword,
   VerifyOtp,
   ResetPassword,
+  Account,
 } from "./routes/lazyPages";
 
 // الـ router لازم يتعمل مرة واحدة برّه الـ component،
@@ -54,6 +53,7 @@ const router = createBrowserRouter([
           { path: "contact", element: <Contact /> },
           { path: "privacy", element: <Legal type="privacy" /> },
           { path: "terms", element: <Legal type="terms" /> },
+          { path: "account", element: <Account /> },
           {
             // صفحات الدخول جوّه الـ Layout عشان الـ Navbar والـ Footer يظهروا
             element: <AuthLayout />,
@@ -73,26 +73,13 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-  const initiaAuth = useAuth((s) => s.initiaAuth);
-
-  // استرجاع جلسة المستخدم لو فيه توكن محفوظ
-  useEffect(() => {
-    initiaAuth();
-  }, [initiaAuth]);
-
+  // initiaAuth و Toaster موجودين في Layout، فمش محتاجينهم هنا (كانوا بيتنفذوا مرتين)
   return (
     // reducedMotion="user" => لو المستخدم مفعّل "تقليل الحركة" في جهازه، الحركات بتتعطّل تلقائيًا
     <MotionConfig reducedMotion="user">
       <Suspense fallback={<PageSkeleton />}>
         <RouterProvider router={router} />
       </Suspense>
-      <Toaster
-        position="top-center"
-        toastOptions={{
-          duration: 3500,
-          style: { fontFamily: "Almarai, sans-serif", direction: "rtl", fontSize: "15px" },
-        }}
-      />
     </MotionConfig>
   );
 }
