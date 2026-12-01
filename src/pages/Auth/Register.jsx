@@ -44,13 +44,13 @@ const GENDERS = [
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <AuthHeader badge="حساب جديد" eyebrow="ابدأ مساحتك" title="إنشاء حساب جديد" subtitle="انضم إلينا وابدأ رحلتك الآن." />
 
-      <div className="mt-8 grid items-start gap-x-4 gap-y-9 md:grid-cols-2">
+      <div className="mt-8 grid items-start gap-x-4 gap-y-9 lg:grid-cols-2">
         <AuthInput label="الاسم الأول" icon={LuUser} autoComplete="given-name" placeholder="أدخل اسمك الأول" error={errors.firstName?.message} {...field(register("firstName"))} />
         <AuthInput label="اسم العائلة" icon={LuUser} autoComplete="family-name" placeholder="أدخل اسم العائلة" error={errors.lastName?.message} {...field(register("lastName"))} />
         <AuthInput label="رقم الهاتف" icon={LuPhone} type="tel" ltr autoComplete="tel" placeholder="010xxxxxxxx" error={errors.phoneNumber?.message} {...field(register("phoneNumber"))} />
         <AuthInput label="البريد الإلكتروني" icon={LuMail} type="email" ltr autoComplete="email" placeholder="name@example.com" error={errors.email?.message} {...field(register("email"))} />
 
-        <fieldset className="md:col-span-2">
+        <fieldset className="lg:col-span-2">
           <legend className="mb-4 block text-sm font-bold">الجنس</legend>
           <Controller
             name="gender"
@@ -73,7 +73,7 @@ const GENDERS = [
 
         <AuthInput label="تأكيد كلمة المرور" icon={LuLock} type="password" autoComplete="new-password" placeholder="أعد كتابة كلمة المرور" error={errors.confirmPassword?.message} {...field(register("confirmPassword"))} />
 
-        <div className="md:col-span-2">
+        <div className="lg:col-span-2">
           <Controller
             name="terms"
             control={control}

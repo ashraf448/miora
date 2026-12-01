@@ -9,7 +9,7 @@ import { FaRegHeart } from "react-icons/fa";
 import { MdOutlineDarkMode } from "react-icons/md";
 import { LuLeaf } from "react-icons/lu";
 
-import hero from "../../assets/images/hero.jpg";
+import hero from "../../assets/images/hero.webp";
 // import { articles } from "../../data/articles";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 // import ArticleCover from "../../common/ArticleCover";في حل افضل 

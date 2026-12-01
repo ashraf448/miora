@@ -103,6 +103,9 @@ export const assessments = [
 
 export const getAssessment = (id) => assessments.find((a) => a.id === id);
 
+export const getCompletionCount = (entry) =>
+  entry ? (Number.isInteger(entry.completionCount) && entry.completionCount > 0 ? entry.completionCount : 1) : 0;
+
 /** نحسب النسبة المئوية ونرجّع الفئة المناسبة */
 export function evaluate(assessment, answers) {
   const max = assessment.questions.length * 4;

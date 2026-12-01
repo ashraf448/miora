@@ -519,12 +519,12 @@ export default function Journal() {
 
   // جاي من الصفحة الرئيسية بعد تسجيل الشعور: /journal?mood=calm
   const [initialMood] = useState(() => (getMood(params.get("mood")) ? params.get("mood") : ""));
-  const [formOpen, setFormOpen] = useState(Boolean(initialMood));
+  const [formOpen, setFormOpen] = useState(Boolean(initialMood) || params.get("new") === "1");
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(() =>
     initialMood ? { ...emptyForm, mood: initialMood, title: `أشعر بـ${getMood(initialMood).label} اليوم` } : emptyForm
   );
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(() => params.get("note"));
   const [deleteId, setDeleteId] = useState(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("newest");
@@ -542,7 +542,7 @@ export default function Journal() {
 
   // ننضّف الـ query بعد ما استخدمناها
   useEffect(() => {
-    if (params.has("mood")) setParams({}, { replace: true });
+    if (params.has("mood") || params.has("new") || params.has("note")) setParams({}, { replace: true });
   }, [params, setParams]);
 
   const openEdit = (note) => {
@@ -552,7 +552,7 @@ export default function Journal() {
     setFormOpen(true);
   };
 
-  const closeForm = () => setFormOpen(false);
+  const closeForm = useCallback(() => setFormOpen(false), []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -663,7 +663,7 @@ export default function Journal() {
 
           {notes.length > 1 && (
             <div className="mt-6 flex flex-wrap gap-3">
-              <label className="flex min-w-52 flex-1 items-center gap-2 rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-2.5 focus-within:border-(--color-primary)">
+              <label className="flex min-w-52 flex-1 items-center gap-2 rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-2.5">
                 <span className="sr-only">بحث في الملاحظات</span>
                 <IoSearch className="text-(--color-muted)" />
                 <input
@@ -678,7 +678,7 @@ export default function Journal() {
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
                 aria-label="الترتيب"
-                className="rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-2.5 outline-none focus:border-(--color-primary)"
+                className="rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-2.5 outline-none focus-visible:border-(--color-primary)"
               >
                 <option value="newest">الأحدث أولًا</option>
                 <option value="oldest">الأقدم أولًا</option>
@@ -797,7 +797,7 @@ export default function Journal() {
             placeholder="اكتب عنوانًا لملاحظتك..."
             maxLength={100}
             required
-            className="mb-5 w-full rounded-xl border border-(--color-border) bg-transparent px-4 py-3 outline-none transition focus:border-(--color-primary)"
+            className="mb-5 w-full rounded-xl border border-(--color-border) bg-transparent px-4 py-3 outline-none transition focus-visible:border-(--color-primary)"
           />
 
           <fieldset className="mb-5">
@@ -835,7 +835,7 @@ export default function Journal() {
             rows={8}
             maxLength={MAX_CONTENT}
             required
-            className="w-full resize-y rounded-xl border border-(--color-border) bg-transparent px-4 py-3 leading-8 outline-none transition focus:border-(--color-primary)"
+            className="w-full resize-y rounded-xl border border-(--color-border) bg-transparent px-4 py-3 leading-8 outline-none transition focus-visible:border-(--color-primary)"
           />
           <p className="mt-1 text-end text-xs text-(--color-muted)" aria-live="polite">
             {form.content.length} / {MAX_CONTENT}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { FaArrowRightLong, FaArrowLeftLong, FaPhone } from "react-icons/fa6";
-import { assessments, evaluate, getAssessment, scale } from "../../data/assessments";
+import { assessments, evaluate, getAssessment, getCompletionCount, scale } from "../../data/assessments";
 import useLocalStorage from "../../hooks/useLocalStorage";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 import { Reveal, Stagger, StaggerItem } from "../../common/Motion/Reveal";
@@ -176,7 +176,15 @@ export default function Assessments() {
   useDocumentTitle(active ? active.title : "التقييمات الذاتية");
 
   const onFinish = (id, r) =>
-    setHistory((h) => ({ ...h, [id]: { percent: r.percent, level: r.result.level, at: new Date().toISOString() } }));
+    setHistory((h) => ({
+      ...h,
+      [id]: {
+        percent: r.percent,
+        level: r.result.level,
+        at: new Date().toISOString(),
+        completionCount: getCompletionCount(h[id]) + 1,
+      },
+    }));
 
   return (
     <main className="mx-auto w-full container px-6 pb-24 pt-14">

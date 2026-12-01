@@ -18,6 +18,7 @@ import {
   Assessments,
   Ai,
   Journal,
+  Account,
   About,
   Help,
   Contact,
@@ -49,6 +50,7 @@ const router = createBrowserRouter([
           { path: "assessments", element: <Assessments /> },
           { path: "ai", element: <Ai /> },
           { path: "journal", element: <Journal /> },
+          { path: "account", element: <Account /> },
           { path: "about", element: <About /> },
           { path: "help", element: <Help /> },
           { path: "contact", element: <Contact /> },
@@ -90,7 +92,11 @@ export default function App() {
         position="top-center"
         toastOptions={{
           duration: 3500,
-          style: { fontFamily: "Almarai, sans-serif", direction: "rtl", fontSize: "15px" },
+          style: {
+            fontFamily: "Almarai, sans-serif",
+            direction: "rtl",
+            fontSize: "15px",
+          },
         }}
       />
     </MotionConfig>

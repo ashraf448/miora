@@ -9,7 +9,7 @@ export const videos = [
     details: "حلقة من بودكاست فنجان مع عبدالرحمن أبومالح، نُشرت في فبراير 2025، ومدتها نحو ساعتين وربع.\n\nتتناول ازدياد اهتمام الناس بالصحة النفسية، وهل يجب على الإنسان أن يعرف نفسه، والمفاهيم الخاطئة عن السعادة والنجاح، وكيف يفهم الإنسان ذاته، وأدوات تساعد على ذلك، ولماذا يخدع الإنسان نفسه.",
     topic: "التأمل الذاتي",
     videoId: "hdTdev3GVCw",
-    image: "/images/videos/hdTdev3GVCw.jpg",
+    image: "/images/videos/hdTdev3GVCw.webp",
   },
   {
     id: "decode-addiction-1",
@@ -20,7 +20,7 @@ export const videos = [
     description: "الحلقة الأولى من بودكاست «فك شفرة الإدمان»، مقدمة داخل عقل المدمن مع د. عبدالرحمن ذاكر الهاشمي.",
     topic: "الوعي بالإدمان",
     videoId: "_XBIgREjEoc",
-    image: "/images/videos/_XBIgREjEoc.jpg",
+    image: "/images/videos/_XBIgREjEoc.webp",
   },
   {
     id: "waay-22-real-solutions",
@@ -31,7 +31,7 @@ export const videos = [
     description: "الحلقة 22 من «وعي» عن أسباب المشكلة وكيفية الإقلاع عنها.",
     topic: "تغيير العادات",
     videoId: "lTwPy-oSZhk",
-    image: "/images/videos/lTwPy-oSZhk.jpg",
+    image: "/images/videos/lTwPy-oSZhk.webp",
   },
   {
     id: "eight-steps-to-quit",
@@ -42,7 +42,7 @@ export const videos = [
     description: "فيديو من قناة واعي عن ثماني خطوات للإقلاع عن الإباحية.",
     topic: "تغيير العادات",
     videoId: "y3rb67qqDSg",
-    image: "/images/videos/y3rb67qqDSg.jpg",
+    image: "/images/videos/y3rb67qqDSg.webp",
   },
   {
     id: "social-media-addiction-passion",
@@ -53,7 +53,7 @@ export const videos = [
     description: "الحلقة الثالثة من بودكاست عقلية مع الدوك وليد عن إدمان السوشيال ميديا والشغف.",
     topic: "تغيير العادات",
     videoId: "8gyP4VKBkHM",
-    image: "/images/videos/8gyP4VKBkHM.jpg",
+    image: "/images/videos/8gyP4VKBkHM.webp",
   },
   {
     id: "first-habit-change-your-life",
@@ -64,6 +64,6 @@ export const videos = [
     description: "فيديو من دوباميكافين عن العادة الأولى لتغيير حياتك والنجاح في أصعب الظروف.",
     topic: "العادات الصحية",
     videoId: "9gr7UUUk5Q0",
-    image: "/images/videos/9gr7UUUk5Q0.jpg",
+    image: "/images/videos/9gr7UUUk5Q0.webp",
   },
 ];

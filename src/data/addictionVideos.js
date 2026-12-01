@@ -8,7 +8,7 @@ export const addictionVideos = [
     description: "حلقة من بودكاست فنجان عن أسباب إدمان الطعام والإباحيات.",
     topic: "إدمان السلوكيات",
     videoId: "HCqoKjhx8_c",
-    image: "/images/videos/HCqoKjhx8_c.jpg",
+    image: "/images/videos/HCqoKjhx8_c.webp",
   },
   {
     id: "whats-wrong-with-addiction",
@@ -19,7 +19,7 @@ export const addictionVideos = [
     description: "فيديو يشرح المشكلة في الإدمان.",
     topic: "فهم الإدمان",
     videoId: "8GE28QWYAYw",
-    image: "/images/videos/8GE28QWYAYw.jpg",
+    image: "/images/videos/8GE28QWYAYw.webp",
   },
   {
     id: "discover-your-addiction",
@@ -30,7 +30,7 @@ export const addictionVideos = [
     description: "فيديو من «في الحضارة» عن إدمان قد لا ينتبه له صاحبه.",
     topic: "فهم الإدمان",
     videoId: "8S3ahUlEXws",
-    image: "/images/videos/8S3ahUlEXws.jpg",
+    image: "/images/videos/8S3ahUlEXws.webp",
   },
   {
     id: "freeing-yourself-from-porn",
@@ -41,7 +41,7 @@ export const addictionVideos = [
     description: "حلقة من بودكاست دروس مع د. محمد عبدالجواد عن طرق التحرر من إدمان الإباحية والعادة السرية.",
     topic: "التعافي",
     videoId: "9cRYvVl_3sc",
-    image: "/images/videos/9cRYvVl_3sc.jpg",
+    image: "/images/videos/9cRYvVl_3sc.webp",
   },
   {
     id: "repentance-is-not-enough",
@@ -52,7 +52,7 @@ export const addictionVideos = [
     description: "فيديو لأحمد الصابوني عن أن التعافي من الإدمان يحتاج أكثر من التوبة وحدها.",
     topic: "التعافي",
     videoId: "LEAM9TU0Mck",
-    image: "/images/videos/LEAM9TU0Mck.jpg",
+    image: "/images/videos/LEAM9TU0Mck.webp",
   },
   {
     id: "fahim-saving-yourself",
@@ -63,7 +63,7 @@ export const addictionVideos = [
     description: "الحلقة 52 من فاهم بودكاست مع د. محمد عبد الجواد عن إنقاذ النفس من إدمان الإباحية.",
     topic: "التعافي",
     videoId: "NqCQkjgFMqQ",
-    image: "/images/videos/NqCQkjgFMqQ.jpg",
+    image: "/images/videos/NqCQkjgFMqQ.webp",
   },
   {
     id: "sold-kidney-for-drugs",
@@ -74,7 +74,7 @@ export const addictionVideos = [
     description: "قصة حقيقية عن إدمان المخدرات وما وصل إليه صاحبها.",
     topic: "قصص وتجارب",
     videoId: "e00smgdr3Cs",
-    image: "/images/videos/e00smgdr3Cs.jpg",
+    image: "/images/videos/e00smgdr3Cs.webp",
   },
   {
     id: "game-that-ruined-youth",
@@ -85,7 +85,7 @@ export const addictionVideos = [
     description: "فيديو عن لعبة تسببت في خسائر مالية كبيرة لكثير من الشباب.",
     topic: "إدمان السلوكيات",
     videoId: "q19RNbO5-ng",
-    image: "/images/videos/q19RNbO5-ng.jpg",
+    image: "/images/videos/q19RNbO5-ng.webp",
   },
   {
     id: "dopamine-nation-part-one",
@@ -96,6 +96,6 @@ export const addictionVideos = [
     description: "عرض للجزء الأول من كتاب «أمة الدوبامين» عن أثر الإدمان في حياتك وأهدافك.",
     topic: "فهم الإدمان",
     videoId: "1_5e2flND5g",
-    image: "/images/videos/1_5e2flND5g.jpg",
+    image: "/images/videos/1_5e2flND5g.webp",
   },
 ];

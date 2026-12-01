@@ -14,6 +14,7 @@ export const MediaPage            = lazyPage(() => import("../pages/Awareness/Me
 export const Relax                = lazyPage(() => import("../pages/Relax/Relax"));
 export const Assessments          = lazyPage(() => import("../pages/Assessments/Assessments"));
 export const Ai                   = lazyPage(() => import("../pages/Ai/Ai"));
+export const Account              = lazyPage(() => import("../pages/Account/Account"));
 export const Journal              = lazyPage(() => import("../pages/Journal/Journal"));
 export const About                = lazyPage(() => import("../components/About/About"));
 export const Help                 = lazyPage(() => import("../pages/Help/Help"));
@@ -33,6 +34,7 @@ const byPath = {
   "/assessments": Assessments,
   "/ai": Ai,
   "/journal": Journal,
+  "/account": Account,
   "/about": About,
   "/help": Help,
   "/contact": Contact,
