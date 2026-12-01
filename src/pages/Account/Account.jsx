@@ -118,8 +118,8 @@ export default function Account() {
             </div>
             {thoughtResult && (
               <div id="thought-result" hidden={!showThought} className="mt-4 rounded-xl bg-(--color-background) p-4">
-                <p className="text-sm text-(--color-muted)">الفكرة</p><p className="mt-1 whitespace-pre-wrap break-words">{thoughtResult.thought}</p>
-                <p className="mt-4 text-sm text-(--color-muted)">الجملة الأهدى</p><p className="mt-1 whitespace-pre-wrap break-words">{thoughtResult.reframe}</p>
+                <p className="text-sm text-(--color-muted)">الفكرة</p><p className="mt-1 whitespace-pre-wrap wrap-break-word">{thoughtResult.thought}</p>
+                <p className="mt-4 text-sm text-(--color-muted)">الجملة الأهدى</p><p className="mt-1 whitespace-pre-wrap wrap-break-word">{thoughtResult.reframe}</p>
                 <button type="button" onClick={() => { setDeleteMessage(""); setConfirmDelete(true); }} className="mt-4 font-bold text-red-600 hover:underline">حذف النتيجة المحفوظة</button>
               </div>
             )}

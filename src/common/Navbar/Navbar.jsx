@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { FaBars, FaTimes } from "react-icons/fa";
-import { MdOutlinePerson } from "react-icons/md";
+import { MdLogout } from "react-icons/md";
 import logo from "../../assets/images/miora.webp";
 import useAuth from "../../zustand/AuthSlice";
 import { preloadRoute } from "../../routes/lazyPages";
@@ -58,6 +58,7 @@ export default function Navbar() {
 
   const currentUser = useAuth((s) => s.currentUser);
   const logout = useAuth((s) => s.logoutHandler);
+  const firstName = currentUser?.firstName?.trim() || currentUser?.userName?.trim().split(" ")[0];
 
   // ظل أقوى لما المستخدم ينزل بالصفحة
   useEffect(() => {
@@ -80,15 +81,15 @@ export default function Navbar() {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-3 z-50 mx-auto w-full max-w-[88rem] px-4">
+    <header className="sticky top-3 z-50 mx-auto w-full max-w-352 px-4">
       <motion.nav
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         aria-label="التنقل الرئيسي"
         className={`flex items-center justify-between gap-3 rounded-full border border-white/40 px-4 py-2.5 backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 md:px-6 ${
-  scrolled ? "bg-white/40 shadow-(--shadow-header)" : "bg-white/25 shadow-(--shadow-card)"
-}`}
+          scrolled ? "bg-white/40 shadow-(--shadow-header)" : "bg-white/25 shadow-(--shadow-card)"
+        }`}
       >
         <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="ميورا — الصفحة الرئيسية">
           <img src={logo} alt="" width="48" height="48" className="h-10 w-10 md:h-11 md:w-11" />
@@ -107,12 +108,30 @@ export default function Navbar() {
             <div className="flex items-center gap-2">
               <Link
                 to="/account"
+                onMouseEnter={() => preloadRoute("/account")}
                 aria-label="حسابي"
                 title="حسابي"
-                className="grid h-9 w-9 place-items-center rounded-full bg-(--color-primary-soft) text-xl text-(--color-primary) transition hover:bg-(--color-primary) hover:text-white"
+                className="flex items-center gap-2"
               >
-                <MdOutlinePerson />
+                <span
+                  aria-hidden="true"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-(--color-primary) text-base font-bold text-white"
+                >
+                  {firstName?.[0] ?? "م"}
+                </span>
+                <span className="hidden text-[15px] font-medium text-(--color-ink) xl:block">
+                  أهلًا، {firstName}
+                </span>
               </Link>
+              <button
+                type="button"
+                onClick={logout}
+                aria-label="تسجيل الخروج"
+                title="تسجيل الخروج"
+                className="grid h-9 w-9 place-items-center rounded-full text-xl text-(--color-muted) transition hover:bg-(--color-primary-soft) hover:text-(--color-primary)"
+              >
+                <MdLogout />
+              </button>
             </div>
           ) : (
             <div className="hidden items-center gap-1 sm:flex">
@@ -204,16 +223,24 @@ export default function Navbar() {
 
                 <div className="mt-auto flex flex-col gap-3 pt-6">
                   {currentUser ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        logout();
-                        setMenuOpen(false);
-                      }}
-                      className="rounded-xl border border-(--color-border) px-5 py-3 font-bold transition hover:border-(--color-primary) hover:text-(--color-primary)"
-                    >
-                      تسجيل الخروج
-                    </button>
+                    <>
+                      <Link
+                        to="/account"
+                        className="rounded-xl bg-(--color-primary) px-5 py-3 text-center font-bold text-white"
+                      >
+                        حسابي
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          logout();
+                          setMenuOpen(false);
+                        }}
+                        className="rounded-xl border border-(--color-border) px-5 py-3 font-bold transition hover:border-(--color-primary) hover:text-(--color-primary)"
+                      >
+                        تسجيل الخروج
+                      </button>
+                    </>
                   ) : (
                     <>
                       <Link

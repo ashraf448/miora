@@ -182,7 +182,7 @@ export default function Assessments() {
         percent: r.percent,
         level: r.result.level,
         at: new Date().toISOString(),
-        completionCount: getCompletionCount(h[id]) + 1,
+        count: getCompletionCount(h[id]) + 1,
       },
     }));
 

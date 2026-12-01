@@ -261,13 +261,15 @@ function ThoughtChallenge() {
     setIndex(0);
   };
 
+  // الحفظ اختياري وعلى جهاز المستخدم بس (localStorage)
   const saveResult = () => {
     try {
-      localStorage.setItem("miora-thought-result", JSON.stringify({
+      const result = {
         thought: answers.thought.trim(),
         reframe: answers.reframe.trim(),
         savedAt: new Date().toISOString(),
-      }));
+      };
+      localStorage.setItem("miora-thought-result", JSON.stringify(result));
       setSaveStatus("saved");
     } catch {
       setSaveStatus("error");
@@ -278,7 +280,7 @@ function ThoughtChallenge() {
     <div className="mx-auto max-w-2xl">
       <h2 className="text-2xl font-bold">تحدّي الفكرة</h2>
       <p className="mt-3 leading-8 text-(--color-muted)">
-        تمرين من العلاج المعرفي السلوكي: بتفحص الفكرة المضايقاك بدل ما تصدّقها على طول، وتوصل لجملة أهدى. إجاباتك مش بتتحفظ إلا لو اخترت حفظ النتيجة بعد ما تخلص.
+        تمرين من العلاج المعرفي السلوكي: بتفحص الفكرة المضايقاك بدل ما تصدّقها على طول، وتوصل لجملة أهدى. اللي بتكتبه بيفضل في الصفحة دي، ومش بيتحفظ غير لو اخترت تحفظ النتيجة في الآخر (على جهازك بس).
       </p>
 
       <div
@@ -437,7 +439,7 @@ function ThoughtChallenge() {
 export default function Relax() {
   useDocumentTitle("تمارين الاسترخاء");
   const [params] = useSearchParams();
-  const [tab, setTab] = useState(() => params.get("tab") === "challenge" ? "challenge" : "breathing");
+  const [tab, setTab] = useState(() => (params.get("tab") === "challenge" ? "challenge" : "breathing"));
   const [, setActivity] = useLocalStorage("miora-relax-activity", { breathing: {} });
   const countBreathing = useCallback((id) => {
     setActivity((activity) => ({
