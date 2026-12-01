@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { FaBars, FaTimes } from "react-icons/fa";
-import { MdLogout } from "react-icons/md";
+import { MdOutlinePerson } from "react-icons/md";
 import logo from "../../assets/images/miora.webp";
 import useAuth from "../../zustand/AuthSlice";
 import { preloadRoute } from "../../routes/lazyPages";
@@ -58,7 +58,6 @@ export default function Navbar() {
 
   const currentUser = useAuth((s) => s.currentUser);
   const logout = useAuth((s) => s.logoutHandler);
-  const firstName = currentUser?.firstName?.trim() || currentUser?.userName?.trim().split(" ")[0];
 
   // ظل أقوى لما المستخدم ينزل بالصفحة
   useEffect(() => {
@@ -105,34 +104,15 @@ export default function Navbar() {
 
         <div className="flex items-center gap-2">
           {currentUser ? (
-            <div className="flex items-center gap-2">
-              <Link
-                to="/account"
-                onMouseEnter={() => preloadRoute("/account")}
-                aria-label="حسابي"
-                title="حسابي"
-                className="flex items-center gap-2"
-              >
-                <span
-                  aria-hidden="true"
-                  className="grid h-9 w-9 place-items-center rounded-full bg-(--color-primary) text-base font-bold text-white"
-                >
-                  {firstName?.[0] ?? "م"}
-                </span>
-                <span className="hidden text-[15px] font-medium text-(--color-ink) xl:block">
-                  أهلًا، {firstName}
-                </span>
-              </Link>
-              <button
-                type="button"
-                onClick={logout}
-                aria-label="تسجيل الخروج"
-                title="تسجيل الخروج"
-                className="grid h-9 w-9 place-items-center rounded-full text-xl text-(--color-muted) transition hover:bg-(--color-primary-soft) hover:text-(--color-primary)"
-              >
-                <MdLogout />
-              </button>
-            </div>
+            <Link
+              to="/account"
+              onMouseEnter={() => preloadRoute("/account")}
+              aria-label="حسابي"
+              title="حسابي"
+              className="grid h-9 w-9 place-items-center rounded-full bg-(--color-primary-soft) text-xl text-(--color-primary) transition hover:bg-(--color-primary) hover:text-white"
+            >
+              <MdOutlinePerson aria-hidden="true" />
+            </Link>
           ) : (
             <div className="hidden items-center gap-1 sm:flex">
               <Link
