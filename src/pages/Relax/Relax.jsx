@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, useSearchParams } from "react-router-dom";
 import { FaPlay, FaPause, FaRotateLeft } from "react-icons/fa6";
@@ -41,22 +41,13 @@ const techniques = [
 
 const scaleFor = (key) => (key === "in" || key === "hold" ? 1.5 : 1);
 
-function Breathing() {
+function Breathing({ onComplete }) {
   const [techId, setTechId] = useState("calm");
   const [running, setRunning] = useState(false);
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [remaining, setRemaining] = useState(techniques[0].phases[0].seconds);
   const [cycles, setCycles] = useState(0);
-  const [, setActivity] = useLocalStorage("miora-relax-activity", { breathing: {} });
-
-  // جلسة تنفس = المستخدم كمّل دورة واحدة على الأقل (بتظهر في صفحة حسابي)
-  useEffect(() => {
-    if (cycles !== 1) return;
-    setActivity((a) => {
-      const breathing = a?.breathing ?? {};
-      return { ...a, breathing: { ...breathing, [techId]: (Number(breathing[techId]) || 0) + 1 } };
-    });
-  }, [cycles, techId, setActivity]);
+  const sessionCounted = useRef(false);
 
   const tech = techniques.find((t) => t.id === techId);
   const phase = tech.phases[phaseIndex];
@@ -64,6 +55,7 @@ function Breathing() {
   const reset = (id = techId) => {
     const t = techniques.find((x) => x.id === id);
     setRunning(false);
+    sessionCounted.current = false;
     setPhaseIndex(0);
     setRemaining(t.phases[0].seconds);
     setCycles(0);
@@ -86,6 +78,13 @@ function Breathing() {
     }, 1000);
     return () => clearInterval(id);
   }, [running, tech]);
+
+  useEffect(() => {
+    if (cycles > 0 && !sessionCounted.current) {
+      sessionCounted.current = true;
+      onComplete(techId);
+    }
+  }, [cycles, onComplete, techId]);
 
   const idle = !running && cycles === 0 && phaseIndex === 0 && remaining === tech.phases[0].seconds;
 
@@ -248,8 +247,7 @@ const recapSteps = challengeSteps.filter((s) => s.key === "evidence" || s.key ==
 function ThoughtChallenge() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState(emptyAnswers);
-  const [, setSavedResult] = useLocalStorage("miora-thought-result", null);
-  const [justSaved, setJustSaved] = useState(false);
+  const [saveStatus, setSaveStatus] = useState("");
 
   const finished = index === challengeSteps.length;
   const step = challengeSteps[index];
@@ -259,14 +257,23 @@ function ThoughtChallenge() {
 
   const restart = () => {
     setAnswers(emptyAnswers);
+    setSaveStatus("");
     setIndex(0);
-    setJustSaved(false);
   };
 
   // الحفظ اختياري وعلى جهاز المستخدم بس (localStorage)
   const saveResult = () => {
-    setSavedResult({ thought: answers.thought, reframe: answers.reframe, savedAt: new Date().toISOString() });
-    setJustSaved(true);
+    try {
+      const result = {
+        thought: answers.thought.trim(),
+        reframe: answers.reframe.trim(),
+        savedAt: new Date().toISOString(),
+      };
+      localStorage.setItem("miora-thought-result", JSON.stringify(result));
+      setSaveStatus("saved");
+    } catch {
+      setSaveStatus("error");
+    }
   };
 
   return (
@@ -312,16 +319,15 @@ function ThoughtChallenge() {
               <p className="text-sm font-bold text-(--color-muted)">الجملة الأهدى</p>
               <p className="mt-2 text-xl font-bold leading-8">{answers.reframe}</p>
             </div>
+            <p className="text-center text-sm leading-7 text-(--color-muted)">لو اخترت الحفظ، الفكرة والجملة الأهدى هيتحفظوا في المتصفح على الجهاز ده، وقد يشوفهم أي شخص بيستخدمه. حفظ نتيجة جديدة بيستبدل النتيجة السابقة.</p>
+            <div className="text-center">
+              <button type="button" onClick={saveResult} disabled={saveStatus === "saved"} className="rounded-xl border border-(--color-border) bg-(--color-surface) px-5 py-3 font-bold text-(--color-primary) transition hover:border-(--color-primary) disabled:opacity-60">
+                {saveStatus === "saved" ? "تم حفظ النتيجة" : "احفظ النتيجة على هذا الجهاز"}
+              </button>
+              {saveStatus === "error" && <p role="alert" className="mt-2 text-sm text-red-600">تعذّر حفظ النتيجة على هذا الجهاز.</p>}
+            </div>
             <p className="text-center text-(--color-muted)">أحسنت 🌿 ارجع للجملة دي كل ما الفكرة القديمة تيجي تاني.</p>
             <div className="flex flex-wrap items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={saveResult}
-                disabled={justSaved}
-                className="rounded-full border border-(--color-primary) px-6 py-3 font-bold text-(--color-primary) transition hover:bg-(--color-primary-soft) disabled:cursor-default disabled:opacity-60"
-              >
-                {justSaved ? "تم الحفظ على هذا الجهاز ✓" : "احفظ النتيجة على هذا الجهاز"}
-              </button>
               <Link to="/journal" className="rounded-full bg-(--color-primary) px-6 py-3 font-bold text-white transition hover:bg-(--color-primary-dark)">
                 اكتبها في مذكراتك
               </Link>
@@ -434,6 +440,13 @@ export default function Relax() {
   useDocumentTitle("تمارين الاسترخاء");
   const [params] = useSearchParams();
   const [tab, setTab] = useState(() => (params.get("tab") === "challenge" ? "challenge" : "breathing"));
+  const [, setActivity] = useLocalStorage("miora-relax-activity", { breathing: {} });
+  const countBreathing = useCallback((id) => {
+    setActivity((activity) => ({
+      ...activity,
+      breathing: { ...activity?.breathing, [id]: (activity?.breathing?.[id] || 0) + 1 },
+    }));
+  }, [setActivity]);
   const tabs = [
     { id: "breathing", label: "تمرين التنفس" },
     { id: "challenge", label: "تحدّي الفكرة" },
@@ -476,7 +489,7 @@ export default function Relax() {
         <Reveal>
           <AnimatePresence mode="wait">
             <motion.div key={tab} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>
-              {tab === "breathing" ? <Breathing /> : <ThoughtChallenge />}
+              {tab === "breathing" ? <Breathing onComplete={countBreathing} /> : <ThoughtChallenge />}
             </motion.div>
           </AnimatePresence>
         </Reveal>

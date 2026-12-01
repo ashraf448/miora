@@ -4,7 +4,7 @@ import { IconButton, InputAdornment, TextField } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
 import { LuEye, LuEyeOff, LuCheck, LuX, LuCalendar } from "react-icons/lu";
-import logo from "../../assets/images/miora.png";
+import logo from "../../assets/images/miora.webp";
 
 /** رأس النموذج: لوجو + شارة + عنوان فرعي + عنوان + وصف */
 export function AuthHeader({ badge, eyebrow, eyebrowIcon: Icon, title, subtitle, children }) {

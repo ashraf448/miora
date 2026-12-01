@@ -16,6 +16,7 @@ import {
   Assessments,
   Ai,
   Journal,
+  Account,
   About,
   Help,
   Contact,
@@ -25,7 +26,6 @@ import {
   ForgotPassword,
   VerifyOtp,
   ResetPassword,
-  Account,
 } from "./routes/lazyPages";
 
 // الـ router لازم يتعمل مرة واحدة برّه الـ component،
@@ -73,7 +73,6 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-  // initiaAuth و Toaster موجودين في Layout، فمش محتاجينهم هنا (كانوا بيتنفذوا مرتين)
   return (
     // reducedMotion="user" => لو المستخدم مفعّل "تقليل الحركة" في جهازه، الحركات بتتعطّل تلقائيًا
     <MotionConfig reducedMotion="user">

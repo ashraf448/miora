@@ -14,6 +14,7 @@ export const MediaPage            = lazyPage(() => import("../pages/Awareness/Me
 export const Relax                = lazyPage(() => import("../pages/Relax/Relax"));
 export const Assessments          = lazyPage(() => import("../pages/Assessments/Assessments"));
 export const Ai                   = lazyPage(() => import("../pages/Ai/Ai"));
+export const Account              = lazyPage(() => import("../pages/Account/Account"));
 export const Journal              = lazyPage(() => import("../pages/Journal/Journal"));
 export const About                = lazyPage(() => import("../components/About/About"));
 export const Help                 = lazyPage(() => import("../pages/Help/Help"));
@@ -24,7 +25,6 @@ export const Register             = lazyPage(() => import("../pages/Auth/Registe
 export const ForgotPassword       = lazyPage(() => import("../pages/Auth/ForgotPassword"));
 export const VerifyOtp            = lazyPage(() => import("../pages/Auth/VerifyOtp"));
 export const ResetPassword        = lazyPage(() => import("../pages/Auth/ResetPassword"));
-export const Account              = lazyPage(() => import("../pages/Account/Account"));
 
 const byPath = {
   "/": Home,
@@ -34,13 +34,13 @@ const byPath = {
   "/assessments": Assessments,
   "/ai": Ai,
   "/journal": Journal,
+  "/account": Account,
   "/about": About,
   "/help": Help,
   "/contact": Contact,
   "/login": Login,
   "/register": Register,
   "/forgot-password": ForgotPassword,
-  "/account": Account,
 };
 
 export const preloadRoute = (path) => {

@@ -4,7 +4,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { FaBars, FaTimes } from "react-icons/fa";
 import { MdLogout } from "react-icons/md";
-import logo from "../../assets/images/miora.png";
+import logo from "../../assets/images/miora.webp";
 import useAuth from "../../zustand/AuthSlice";
 import { preloadRoute } from "../../routes/lazyPages";
 
@@ -88,8 +88,8 @@ export default function Navbar() {
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         aria-label="التنقل الرئيسي"
         className={`flex items-center justify-between gap-3 rounded-full border border-white/40 px-4 py-2.5 backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 md:px-6 ${
-  scrolled ? "bg-white/40 shadow-(--shadow-header)" : "bg-white/25 shadow-(--shadow-card)"
-}`}
+          scrolled ? "bg-white/40 shadow-(--shadow-header)" : "bg-white/25 shadow-(--shadow-card)"
+        }`}
       >
         <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="ميورا — الصفحة الرئيسية">
           <img src={logo} alt="" width="48" height="48" className="h-10 w-10 md:h-11 md:w-11" />
@@ -107,8 +107,8 @@ export default function Navbar() {
           {currentUser ? (
             <div className="flex items-center gap-2">
               <Link
-                to="/Account"
-                onMouseEnter={() => preloadRoute("/Account")}
+                to="/account"
+                onMouseEnter={() => preloadRoute("/account")}
                 aria-label="حسابي"
                 title="حسابي"
                 className="flex items-center gap-2"

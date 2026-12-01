@@ -7,9 +7,9 @@ import MuiRtlProvider from "./MuiRtlProvider";
 const tips = ["لا تشارك رمز التحقق مع أي شخص", "اختر كلمة مرور لا تستخدمها في مكان آخر"];
 
 /** اللوحة الزرقاء الجانبية — ثابتة في كل صفحات الدخول */
-function SidePanel() {
+function SidePanel({ isRegister }) {
   return (
-    <aside className="relative hidden overflow-hidden bg-[linear-gradient(119deg,var(--color-sidebar)_6%,var(--color-primary)_94%)] px-9 py-12 text-white md:flex md:flex-col md:justify-center">
+    <aside className={`relative hidden overflow-hidden bg-[linear-gradient(119deg,var(--color-sidebar)_6%,var(--color-primary)_94%)] px-9 py-12 text-white ${isRegister ? "xl:flex" : "md:flex"} flex-col justify-center`}>
       <span aria-hidden="true" className="pointer-events-none absolute -inset-e-16 -top-16 h-56 w-56 rounded-full border border-white/10" />
       <span aria-hidden="true" className="pointer-events-none absolute -bottom-20 -inset-s-14 h-45 w-45 rounded-full border border-white/12" />
 
@@ -69,10 +69,10 @@ export default function AuthLayout() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className={`grid w-full overflow-hidden rounded-3xl bg-(--color-surface) shadow-(--shadow-lift) ${
-            isRegister ? "max-w-[1600px] md:grid-cols-[2.5fr_1fr]" : "max-w-4xl md:grid-cols-2"
+            isRegister ? "max-w-4xl xl:max-w-[1600px] xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.4fr)]" : "max-w-4xl md:grid-cols-2"
           }`}
         >
-          <section className="p-6 sm:px-12 sm:py-10">
+          <section className="min-w-0 p-6 sm:px-12 sm:py-10">
             <Suspense fallback={<div className="skeleton h-96" />}>
               <motion.div
                 key={pathname}
@@ -84,7 +84,7 @@ export default function AuthLayout() {
               </motion.div>
             </Suspense>
           </section>
-          <SidePanel />
+          <SidePanel isRegister={isRegister} />
         </motion.div>
       </div>
     </MuiRtlProvider>
