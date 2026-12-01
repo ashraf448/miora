@@ -107,8 +107,8 @@ export default function Navbar() {
           {currentUser ? (
             <div className="flex items-center gap-2">
               <Link
-                to="/account"
-                onMouseEnter={() => preloadRoute("/account")}
+                to="/Account"
+                onMouseEnter={() => preloadRoute("/Account")}
                 aria-label="حسابي"
                 title="حسابي"
                 className="flex items-center gap-2"
