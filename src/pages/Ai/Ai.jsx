@@ -209,10 +209,10 @@ function Message({ m }) {
       initial={{ opacity: 0, y: 14, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.3 }}
-      className={`flex ${isUser ? "justify-start" : "justify-end"}`}
+      className={`flex w-full min-w-0 ${isUser ? "justify-start" : "justify-end"}`}
     >
       <div
-        className={`max-w-[88%] rounded-2xl px-4 py-3 text-base leading-8 sm:max-w-[75%] ${
+        className={`w-fit min-w-0 max-w-[88%] rounded-2xl px-4 py-3 text-base leading-8 sm:max-w-[75%] ${
           isUser
             ? "rounded-ss-md bg-(--color-primary) text-white"
             : m.crisis
@@ -220,14 +220,14 @@ function Message({ m }) {
               : "rounded-se-md bg-(--color-background) text-(--color-ink)"
         }`}
       >
-        <p className="whitespace-pre-wrap">{m.text}</p>
+        <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.text}</p>
 
         {m.tips?.length > 0 && (
           <ul className="mt-3 space-y-2 text-[15px] leading-7">
             {m.tips.map((t) => (
               <li key={t} className="flex items-start gap-2">
                 <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-(--color-primary)" />
-                <span>{t}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{t}</span>
               </li>
             ))}
           </ul>
@@ -315,7 +315,7 @@ export default function Ai() {
   return (
     <main className="mx-auto w-full container px-4 py-8">
       <section
-        className="grid overflow-hidden rounded-3xl bg-(--color-surface) shadow-(--shadow-card) md:grid-cols-[260px_minmax(0,1fr)]"
+        className="grid min-w-0 overflow-hidden rounded-3xl bg-(--color-surface) shadow-(--shadow-card) md:grid-cols-[260px_minmax(0,1fr)]"
         aria-label="المساعد الذكي"
       >
         <aside className="bg-(--color-sidebar) p-6 text-white">
@@ -339,7 +339,7 @@ export default function Ai() {
           </p>
         </aside>
 
-        <div className="flex h-[min(40rem,82vh)] min-h-112 flex-col">
+        <div className="flex h-[min(40rem,82vh)] min-h-112 min-w-0 flex-col">
           <div className="flex items-center justify-between border-b border-(--color-border) px-6 py-4 text-sm">
             <h2 className="font-bold">مساحة للحوار</h2>
             <Link to="/help" className="font-medium text-(--color-primary) hover:underline">
@@ -347,7 +347,7 @@ export default function Ai() {
             </Link>
           </div>
 
-          <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 sm:px-6" aria-live="polite">
+          <div ref={scrollRef} className="min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6" aria-live="polite">
             <AnimatePresence mode="wait">
               {!started ? (
                 <motion.div
@@ -389,7 +389,7 @@ export default function Ai() {
                   </ul>
                 </motion.div>
               ) : (
-                <motion.ul key="chat" className="space-y-4" initial={false}>
+                <motion.ul key="chat" className="min-w-0 space-y-4" initial={false}>
                   {messages.map((m) => (
                     <Message key={m.id} m={m} />
                   ))}
@@ -405,15 +405,16 @@ export default function Ai() {
             </AnimatePresence>
           </div>
 
-          <form onSubmit={handleSend} className="flex items-end gap-3 border-t border-(--color-border) px-4 py-4 sm:px-6">
-            <div className="flex-1">
-              <label htmlFor="chat-message" className="block text-sm text-(--color-muted)">
-                اكتب ما يدور في بالك
-              </label>
+          <form onSubmit={handleSend} className="border-t border-(--color-border) px-4 py-4 sm:px-6">
+            <label htmlFor="chat-message" className="block text-sm text-(--color-muted)">
+              اكتب ما يدور في بالك
+            </label>
+            <div className="mt-2 flex items-center gap-3">
               <textarea
                 id="chat-message"
                 ref={textareaRef}
-                rows={2}
+                autoFocus
+                rows={1}
                 value={message}
                 maxLength={800}
                 onChange={(e) => setMessage(e.target.value)}
@@ -425,18 +426,18 @@ export default function Ai() {
                   }
                 }}
                 placeholder="اكتب رسالتك هنا..."
-                className="mt-2 w-full resize-none rounded-lg bg-(--color-background) p-3 text-base outline-none placeholder:text-(--color-muted) focus:ring-1 focus:ring-(--color-primary)"
+                className="h-12 max-h-12 min-h-12 min-w-0 flex-1 resize-none overflow-y-auto rounded-lg bg-(--color-background) p-3 text-base outline-none placeholder:text-(--color-muted) focus:ring-1 focus:ring-(--color-primary)"
               />
-            </div>
 
-            <button
-              type="submit"
-              disabled={!message.trim() || typing}
-              className="flex shrink-0 items-center gap-2 rounded-xl bg-(--color-primary) px-5 py-3 text-base font-medium text-white shadow-(--shadow-lift) transition hover:bg-(--color-primary-dark) disabled:pointer-events-none disabled:opacity-40"
-            >
-              إرسال
-              <FaArrowLeftLong aria-hidden="true" />
-            </button>
+              <button
+                type="submit"
+                disabled={!message.trim() || typing}
+                className="flex h-12 shrink-0 items-center gap-2 rounded-xl bg-(--color-primary) px-5 text-base font-medium text-white shadow-(--shadow-lift) transition hover:bg-(--color-primary-dark) disabled:pointer-events-none disabled:opacity-40"
+              >
+                إرسال
+                <FaArrowLeftLong aria-hidden="true" />
+              </button>
+            </div>
           </form>
         </div>
       </section>
