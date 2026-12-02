@@ -109,7 +109,7 @@ export default function Account() {
             <div className="account-recent-box">
               <Icon name="28968" />
               <div><strong>{latestNote ? "آخر ملاحظة" : "لا توجد ملاحظات محفوظة"}</strong><p>{latestNote ? `آخر تعديل: ${formatDate(latestNote.updatedAt)}` : "ابدأ بأول ملاحظة عندما تكون مستعدًا."}</p></div>
-              <Link to={latestNote ? `/journal?note=${encodeURIComponent(latestNote.id)}` : "/journal?new=1"} className="account-button account-button-outline">{latestNote ? "المذكرات" : "اكتب الآن"}</Link>
+              <Link to={latestNote ? `/journal?note=${encodeURIComponent(latestNote.id)}` : "/journal?new=1"} className="account-button account-button-outline">{latestNote ? "عرض" : "اكتب الآن"}</Link>
             </div>
             <div className="account-recent-box">
               <Icon name="96e53" />

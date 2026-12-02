@@ -1,8 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast";
-import { MdOutlineChat, MdOutlineDelete, MdOutlineEdit, MdSave, MdOutlineFileDownload } from "react-icons/md";
+import {
+  MdKeyboardArrowDown,
+  MdOutlineChat,
+  MdOutlineDelete,
+  MdOutlineEdit,
+  MdSave,
+  MdOutlineFileDownload,
+} from "react-icons/md";
 import { BiCheckShield } from "react-icons/bi";
 import { TbPencilMinus } from "react-icons/tb";
 import { IoSearch } from "react-icons/io5";
@@ -30,6 +37,7 @@ export default function Journal() {
 
   const [notes, setNotes] = useLocalStorage(STORAGE_KEY, []);
   const [params, setParams] = useSearchParams();
+  const titleRef = useRef(null);
 
   // جاي من الصفحة الرئيسية بعد تسجيل الشعور: /journal?mood=calm
   const [initialMood] = useState(() => (getMood(params.get("mood")) ? params.get("mood") : ""));
@@ -45,6 +53,10 @@ export default function Journal() {
   const [deleteId, setDeleteId] = useState(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("newest");
+
+  useEffect(() => {
+    if (formOpen) titleRef.current?.focus();
+  }, [formOpen]);
 
   const selectedNote = notes.find((n) => n.id === selectedId) ?? null;
   const noteToDelete = notes.find((n) => n.id === deleteId) ?? null;
@@ -192,15 +204,21 @@ export default function Journal() {
                   className="w-full bg-transparent outline-none placeholder:text-(--color-muted)"
                 />
               </label>
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-                aria-label="الترتيب"
-                className="rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-2.5 outline-none focus-visible:border-(--color-primary)"
-              >
-                <option value="newest">الأحدث أولًا</option>
-                <option value="oldest">الأقدم أولًا</option>
-              </select>
+              <div className="relative">
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                  aria-label="الترتيب"
+                  className="appearance-none rounded-xl border border-(--color-border) bg-(--color-surface) py-2.5 ps-4 pe-10 outline-none focus-visible:border-(--color-primary)"
+                >
+                  <option value="newest">الأحدث أولًا</option>
+                  <option value="oldest">الأقدم أولًا</option>
+                </select>
+                <MdKeyboardArrowDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-lg text-(--color-muted)"
+                />
+              </div>
             </div>
           )}
 
@@ -309,6 +327,7 @@ export default function Journal() {
           </label>
           <input
             id="note-title"
+            ref={titleRef}
             type="text"
             value={form.title}
             onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
