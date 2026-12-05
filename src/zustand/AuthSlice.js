@@ -68,6 +68,7 @@ const useAuth = create((set) => ({
   // =========================
 
   currentUser: null,
+  avatar: localStorage.getItem("miora-avatar"),
   isPendingRegister: false,
   isPendingLogin: false,
   isPendingReset: false,
@@ -270,6 +271,16 @@ const useAuth = create((set) => ({
   // =========================
   // LOGOUT
   // =========================
+
+  setAvatar: (avatar) => {
+    try {
+      localStorage.setItem("miora-avatar", avatar);
+    } catch {
+      toast.error("تعذّر حفظ الصورة على هذا المتصفح.");
+      return;
+    }
+    set({ avatar });
+  },
 
   logoutHandler: () => {
     localStorage.removeItem("token");
