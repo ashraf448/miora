@@ -57,6 +57,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   const currentUser = useAuth((s) => s.currentUser);
+  const avatar = useAuth((s) => s.avatar);
   const logout = useAuth((s) => s.logoutHandler);
 
   // ظل أقوى لما المستخدم ينزل بالصفحة
@@ -109,9 +110,13 @@ export default function Navbar() {
               onMouseEnter={() => preloadRoute("/account")}
               aria-label="حسابي"
               title="حسابي"
-              className="grid h-9 w-9 place-items-center rounded-full bg-(--color-primary-soft) text-xl text-(--color-primary) transition hover:bg-(--color-primary) hover:text-white"
+              className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-(--color-primary-soft) text-xl text-(--color-primary) transition hover:bg-(--color-primary) hover:text-white"
             >
-              <MdOutlinePerson aria-hidden="true" />
+              {avatar ? (
+                <img src={avatar} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <MdOutlinePerson aria-hidden="true" />
+              )}
             </Link>
           ) : (
             <div className="hidden items-center gap-1 sm:flex">
