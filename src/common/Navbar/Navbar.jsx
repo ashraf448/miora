@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -17,7 +17,25 @@ const links = [
   { to: "/journal", label: "مذكراتي" },
 ];
 
-function DesktopLink({ to, label, end }) {
+const pixel = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+pixel.canvas.width = pixel.canvas.height = 1;
+
+const MIN_SURFACE = 160;
+
+const isDarkBehind = (elements) => {
+  for (const el of elements) {
+    if (el.hasAttribute("data-nav-dark")) return true;
+    if (el.offsetWidth < MIN_SURFACE || el.offsetHeight < MIN_SURFACE) continue;
+    pixel.clearRect(0, 0, 1, 1);
+    pixel.fillStyle = getComputedStyle(el).backgroundColor;
+    pixel.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
+    if (a > 230) return 0.2126 * r + 0.7152 * g + 0.0722 * b < 110;
+  }
+  return false;
+};
+
+function DesktopLink({ to, label, end, onDark }) {
   return (
     <NavLink
       to={to}
@@ -37,7 +55,7 @@ function DesktopLink({ to, label, end }) {
           )}
           <span
             className={`relative z-10 transition-colors duration-200 ${
-              isActive ? "font-bold text-white" : "text-(--color-muted) hover:text-(--color-primary)"
+              isActive ? "font-bold text-white" : onDark ? "text-white/85 hover:text-white" : "text-(--color-muted) hover:text-(--color-primary)"
             }`}
           >
             {label}
@@ -55,6 +73,8 @@ export default function Navbar() {
   const menuOpen = menuPath === pathname;
   const setMenuOpen = (open) => setMenuPath(open ? pathname : null);
   const [scrolled, setScrolled] = useState(false);
+  const [onDark, setOnDark] = useState(false);
+  const headerRef = useRef(null);
 
   const currentUser = useAuth((s) => s.currentUser);
   const avatar = useAuth((s) => s.avatar);
@@ -62,11 +82,26 @@ export default function Navbar() {
 
   // ظل أقوى لما المستخدم ينزل بالصفحة
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setScrolled(window.scrollY > 12);
+      const header = headerRef.current;
+      const { left, top, width, height } = header.getBoundingClientRect();
+      setOnDark(window.matchMedia("(min-width: 1024px)").matches && isDarkBehind(document.elementsFromPoint(left + width / 2, top + height / 2).filter((el) => !header.contains(el))));
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
 
   // Esc + قفل التمرير أثناء فتح المنيو
   useEffect(() => {
@@ -81,7 +116,7 @@ export default function Navbar() {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-3 z-50 mx-auto w-full max-w-352 px-4">
+    <header ref={headerRef} className="sticky top-3 z-50 mx-auto w-full max-w-352 px-4">
       <motion.nav
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -98,7 +133,7 @@ export default function Navbar() {
         <ul className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <li key={l.to}>
-              <DesktopLink {...l} />
+              <DesktopLink {...l} onDark={onDark} />
             </li>
           ))}
         </ul>
@@ -123,7 +158,7 @@ export default function Navbar() {
               <Link
                 to="/login"
                 onMouseEnter={() => preloadRoute("/login")}
-                className="rounded-full px-4 py-2 text-[15px] font-medium text-(--color-muted) transition hover:text-(--color-primary)"
+                className={`rounded-full px-4 py-2 text-[15px] font-medium transition ${onDark ? "text-white/85 hover:text-white" : "text-(--color-muted) hover:text-(--color-primary)"}`}
               >
                 دخول
               </Link>
@@ -142,7 +177,7 @@ export default function Navbar() {
             onClick={() => setMenuOpen(true)}
             aria-label="فتح القائمة"
             aria-expanded={menuOpen}
-            className="grid h-10 w-10 place-items-center rounded-full text-xl transition hover:bg-(--color-primary-soft) lg:hidden"
+            className={`grid h-10 w-10 place-items-center rounded-full text-xl transition lg:hidden ${onDark ? "text-white hover:bg-white/15" : "hover:bg-(--color-primary-soft)"}`}
           >
             <FaBars />
           </button>

@@ -318,7 +318,7 @@ export default function Ai() {
         className="grid min-w-0 overflow-hidden rounded-3xl bg-(--color-surface) shadow-(--shadow-card) md:grid-cols-[260px_minmax(0,1fr)]"
         aria-label="المساعد الذكي"
       >
-        <aside className="bg-(--color-sidebar) p-6 text-white">
+        <aside data-nav-dark className="bg-(--color-sidebar) p-6 text-white">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10">
             <LuLeaf />
           </span>

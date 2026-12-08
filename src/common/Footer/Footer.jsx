@@ -33,7 +33,7 @@ const linkClass = "transition-colors duration-200 hover:text-white";
 
 export default function Footer() {
   return (
-    <footer className="mt-auto bg-(--color-footer) text-white">
+    <footer data-nav-dark className="mt-auto bg-(--color-footer) text-white">
       <div className="mx-auto w-full max-w-5xl px-6 pt-10">
         <Reveal className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-white/5 p-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">

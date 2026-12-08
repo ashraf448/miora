@@ -3,13 +3,12 @@
 import { useState, useCallback } from "react";
 import ExploreModal from "../../common/ExploreModal/ExploreModal";
 import { Link } from "react-router-dom";
-import { FaWind, FaArrowLeftLong } from "react-icons/fa6";
-import { PiChatBold } from "react-icons/pi";
+import { FaWind, FaArrowLeftLong, FaPlay } from "react-icons/fa6";
 import { FaRegHeart } from "react-icons/fa";
 import { MdOutlineDarkMode } from "react-icons/md";
 import { LuLeaf } from "react-icons/lu";
 
-import hero from "../../assets/images/hero.webp";
+import heroBg from "../../assets/images/hero-bg.webp";
 // import { articles } from "../../data/articles";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 // import ArticleCover from "../../common/ArticleCover";في حل افضل 
@@ -44,59 +43,68 @@ const closeExplore = useCallback(() => {
 
   return (
     <main>
-      <section className="mx-auto grid w-full container items-center gap-12 px-6 pb-16 pt-12 md:pb-20 md:grid-cols-2 md:pt-16">
-        <div className="relative mx-auto w-full max-w-md md:order-2">
-          <div className="hero-arch animate-arch-in aspect-3/4 overflow-hidden bg-(--color-primary-soft) shadow-(--shadow-card)">
-            <img src={hero} alt="" width="800" height="1066" fetchPriority="high" className="h-full w-full object-cover" />
-          </div>
+      <section className="mx-auto w-full container px-6 pt-8 md:pt-12">
+        <div className="relative isolate overflow-hidden rounded-[28px] shadow-(--shadow-card)">
+          <img src={heroBg} alt="" width="1536" height="864" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover object-left" />
 
-          <div className="animate-float absolute -inset-s-4 top-4 grid h-24 w-24 place-items-center rounded-full bg-(--color-primary-soft) p-2 text-center text-sm font-bold text-(--color-primary) shadow-(--shadow-card)">
-            خد نفس هادي
-          </div>
+          <div className="grid items-center gap-12 px-5 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-12 md:min-h-[520px] md:grid-cols-2 md:px-12 md:pb-16 md:pt-16">
+            <div className="text-start">
+              <p className="animate-fade-up mb-3 text-base font-bold text-(--color-primary) sm:mb-4 sm:text-lg">مساحة هادئة، خطوة حقيقية.</p>
+              <h1 className="animate-fade-up text-3xl font-bold leading-tight sm:text-5xl lg:text-6xl" style={{ "--delay": "80ms" }}>
+                مساحة آمنة تبدأ منها رحلة فهم نفسك
+              </h1>
+              <p className="animate-fade-up mt-4 max-w-xl text-base leading-7 text-(--color-ink)/80 sm:mt-6 sm:text-lg sm:leading-8 md:text-xl" style={{ "--delay": "160ms" }}>
+                افهم مشاعرك، اكتشف طرقًا صحية للتعامل مع الضغوط، وخد خطوات صغيرة نحو حياة أكثر توازنًا.
+              </p>
 
-          <div
-            className="animate-float absolute -inset-e-4 bottom-20 rounded-xl bg-white/95 px-4 py-3 shadow-(--shadow-card)"
-            style={{ "--delay": "900ms" }}
-          >
-            <div className="flex items-center gap-2 text-lg font-bold">
-              <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-green-500" />
-              لحظة لنفسك
+              <div className="animate-fade-up mt-8 flex flex-wrap items-center gap-3" style={{ "--delay": "240ms" }}>
+                <button
+                  type="button"
+                  onClick={() => setExploreOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-(--color-primary) px-5 py-2.5 text-base font-medium text-white shadow-(--shadow-lift) sm:px-6 sm:py-3 sm:text-lg transition hover:bg-(--color-primary-dark)"
+                >
+                  استكشف المنصة
+                  <FaArrowLeftLong />
+                </button>
+                <Link
+                  to="/assessments"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-base font-medium sm:px-6 sm:py-3 sm:text-lg text-(--color-primary) transition hover:bg-(--color-primary-soft)"
+                >
+                  ابدأ تقييمًا ذاتيًا
+                </Link>
+              </div>
+
+              <a
+                href="tel:16023"
+                className="animate-fade-up mt-5 inline-flex flex-wrap items-center gap-2 rounded-2xl bg-(--color-accent-green) px-3.5 py-2.5 text-sm sm:mt-6 sm:px-4 sm:py-3 sm:text-base"
+                style={{ "--delay": "320ms" }}
+              >
+                <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-green-500" />
+                محتاج مساعدة دلوقتي؟
+                <strong className="text-emerald-700">اتصل بـ 16023</strong>
+                <span className="text-(--color-muted)">مجاني وسري</span>
+              </a>
             </div>
-            <p className="mt-1 text-sm text-(--color-muted)">ابدأ بما تشعر به الآن</p>
-          </div>
 
-          <Link
-            to="/ai"
-            className="absolute -inset-s-3 bottom-6 inline-flex items-center gap-2 rounded-full bg-(--color-primary) px-5 py-2.5 text-base font-medium text-white shadow-(--shadow-lift) transition hover:bg-(--color-primary-dark)"
-          >
-            <PiChatBold />
-            تحدث معنا
-          </Link>
-        </div>
-
-        <div className="text-start md:order-1">
-          <p className="animate-fade-up mb-4 text-lg font-bold text-(--color-primary)">مساحة هادئة، خطوة حقيقية.</p>
-          <h1 className="animate-fade-up text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl" style={{ "--delay": "80ms" }}>
-            مساحة آمنة تبدأ منها رحلة فهم نفسك
-          </h1>
-          <p className="animate-fade-up mt-6 max-w-xl text-lg leading-8 text-(--color-muted) md:text-xl" style={{ "--delay": "160ms" }}>
-            افهم مشاعرك، اكتشف طرقًا صحية للتعامل مع الضغوط، وخد خطوات صغيرة نحو حياة أكثر توازنًا.
-          </p>
-
-          <div className="animate-fade-up mt-8 flex flex-wrap items-center gap-3" style={{ "--delay": "240ms" }}>
-            <button
-              type="button"
-              onClick={() => setExploreOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-(--color-primary) px-6 py-3 text-lg font-medium text-white shadow-(--shadow-lift) transition hover:bg-(--color-primary-dark)"
-            >
-              استكشف المنصة
-              <FaArrowLeftLong />
-            </button>
+            <div className="relative hidden h-full min-h-[360px] md:block">
+              <Link
+                to="/relax"
+                className="animate-float absolute end-0 top-4 flex items-center gap-3 rounded-2xl bg-white/95 py-3 pe-5 ps-3 shadow-(--shadow-card) transition hover:shadow-(--shadow-lift)"
+              >
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-(--color-primary) text-sm text-white">
+                  <FaPlay />
+                </span>
+                <span>
+                  <span className="block font-bold">خد نفس هادي</span>
+                  <span className="block text-sm text-(--color-muted)">تمرين تنفس موجّه</span>
+                </span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto w-full container px-6 md:pb-16">
+      <section className="mx-auto w-full container px-6 pt-12 md:pb-16 md:pt-16">
         <Reveal>
           <p className="text-[15px] font-medium text-(--color-primary)">تعرّف علينا</p>
           <h2 className="mt-2 text-[28px] font-bold leading-[1.3] sm:text-[40px]">ميورا في دقيقة</h2>

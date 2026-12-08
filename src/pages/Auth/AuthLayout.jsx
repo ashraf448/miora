@@ -9,7 +9,7 @@ const tips = ["لا تشارك رمز التحقق مع أي شخص", "اختر 
 /** اللوحة الزرقاء الجانبية — ثابتة في كل صفحات الدخول */
 function SidePanel({ isRegister }) {
   return (
-    <aside className={`relative hidden overflow-hidden bg-[linear-gradient(119deg,var(--color-sidebar)_6%,var(--color-primary)_94%)] px-9 py-12 text-white ${isRegister ? "xl:flex" : "md:flex"} flex-col justify-center`}>
+    <aside data-nav-dark className={`relative hidden overflow-hidden bg-[linear-gradient(119deg,var(--color-sidebar)_6%,var(--color-primary)_94%)] px-9 py-12 text-white ${isRegister ? "xl:flex" : "md:flex"} flex-col justify-center`}>
       <span aria-hidden="true" className="pointer-events-none absolute -inset-e-16 -top-16 h-56 w-56 rounded-full border border-white/10" />
       <span aria-hidden="true" className="pointer-events-none absolute -bottom-20 -inset-s-14 h-45 w-45 rounded-full border border-white/12" />
 

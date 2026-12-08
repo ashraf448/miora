@@ -11,7 +11,7 @@ export default function VideoFacade({ videoId, title, badge, hint, autoPlay = fa
 
   if (playing && videoId) {
     return (
-      <div className={CARD}>
+      <div data-nav-dark className={CARD}>
         <iframe
           src={`${EMBED_ORIGIN}/embed/${videoId}?autoplay=1&rel=0`}
           title={title}
@@ -42,11 +42,17 @@ export default function VideoFacade({ videoId, title, badge, hint, autoPlay = fa
     </>
   );
 
-  if (!videoId) return <div className={`group ${CARD}`}>{content}</div>;
+  if (!videoId)
+    return (
+      <div data-nav-dark className={`group ${CARD}`}>
+        {content}
+      </div>
+    );
 
   return (
     <button
       type="button"
+      data-nav-dark
       onClick={() => setPlaying(true)}
       onPointerEnter={warmUp}
       onFocus={warmUp}
