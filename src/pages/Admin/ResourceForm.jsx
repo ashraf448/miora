@@ -1,10 +1,11 @@
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import PageLoader from "../../common/PageLoader";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 import { FormCard, FormField } from "./AdminFields";
-import { youtubeId, youtubeThumb } from "../../utils/youtube";
+import { fetchYoutubeInfo, isYoutubeId, youtubeId, youtubeThumb } from "../../utils/youtube";
 import { Badge, PageHeader, VideoThumb } from "./AdminParts";
 import { buttonClass } from "./adminStyles";
 import { statusLabels } from "./resources";
@@ -16,10 +17,30 @@ function FormBody({ config, item, id }) {
   const {
     register,
     control,
+    getValues,
+    setValue,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(config.schema), mode: "onTouched", defaultValues: config.toForm(item ?? config.defaults) });
   const [status, videoId] = useWatch({ control, name: ["status", "videoId"] });
+  const [lookup, setLookup] = useState({});
+  const vid = config.preview && videoId ? youtubeId(videoId) : "";
+  const lookupState = !isYoutubeId(vid) ? "" : lookup.id === vid ? lookup.state : "loading";
+
+  // أول ما الرابط يبقى صحيح نسحب العنوان والقناة، ومن غير ما نكتب فوق حاجة المشرف كتبها.
+  useEffect(() => {
+    if (!isYoutubeId(vid)) return;
+    const controller = new AbortController();
+    fetchYoutubeInfo(vid, controller.signal)
+      .then((info) => {
+        for (const key of ["title", "source"]) {
+          if (!getValues(key)?.trim()) setValue(key, info[key], { shouldDirty: true, shouldValidate: true });
+        }
+        setLookup({ id: vid, state: "done" });
+      })
+      .catch((e) => e.name !== "AbortError" && setLookup({ id: vid, state: "failed" }));
+    return () => controller.abort();
+  }, [vid, getValues, setValue]);
 
   const submitAs = (forced) => handleSubmit(async (values) => {
     if (await saveResource(config.path, id, config.toPayload(forced ? { ...values, status: forced } : values))) navigate(listPath);
@@ -64,6 +85,11 @@ function FormBody({ config, item, id }) {
             {asideTitles.map((title, index) => (
               <FormCard key={title} title={title}>
                 {index === 0 && config.preview && <VideoThumb className="h-40 overflow-hidden rounded-[14px]" src={videoId && youtubeThumb(youtubeId(videoId))} />}
+                {index === 0 && lookupState && (
+                  <p className="text-xs font-bold text-(--color-muted)" role="status">
+                    {{ loading: "جاري سحب بيانات الفيديو…", done: "تم سحب العنوان والقناة من YouTube", failed: "تعذّر سحب البيانات، أدخلها يدويًا" }[lookupState]}
+                  </p>
+                )}
                 {index === 0 && config.publishable && (
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-(--color-muted)">الحالة</span>
