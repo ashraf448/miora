@@ -47,13 +47,13 @@ const closeExplore = useCallback(() => {
         <div className="relative isolate overflow-hidden rounded-[28px] shadow-(--shadow-card)">
           <img src={heroBg} alt="" width="1536" height="864" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover object-left" />
 
-          <div className="grid items-center gap-12 px-6 pb-14 pt-12 md:min-h-[520px] md:grid-cols-2 md:px-12 md:pb-16 md:pt-16">
+          <div className="grid items-center gap-12 px-5 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-12 md:min-h-[520px] md:grid-cols-2 md:px-12 md:pb-16 md:pt-16">
             <div className="text-start">
-              <p className="animate-fade-up mb-4 text-lg font-bold text-(--color-primary)">مساحة هادئة، خطوة حقيقية.</p>
-              <h1 className="animate-fade-up text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl" style={{ "--delay": "80ms" }}>
+              <p className="animate-fade-up mb-3 text-base font-bold text-(--color-primary) sm:mb-4 sm:text-lg">مساحة هادئة، خطوة حقيقية.</p>
+              <h1 className="animate-fade-up text-3xl font-bold leading-tight sm:text-5xl lg:text-6xl" style={{ "--delay": "80ms" }}>
                 مساحة آمنة تبدأ منها رحلة فهم نفسك
               </h1>
-              <p className="animate-fade-up mt-6 max-w-xl text-lg leading-8 text-(--color-ink)/80 md:text-xl" style={{ "--delay": "160ms" }}>
+              <p className="animate-fade-up mt-4 max-w-xl text-base leading-7 text-(--color-ink)/80 sm:mt-6 sm:text-lg sm:leading-8 md:text-xl" style={{ "--delay": "160ms" }}>
                 افهم مشاعرك، اكتشف طرقًا صحية للتعامل مع الضغوط، وخد خطوات صغيرة نحو حياة أكثر توازنًا.
               </p>
 
@@ -61,14 +61,14 @@ const closeExplore = useCallback(() => {
                 <button
                   type="button"
                   onClick={() => setExploreOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-(--color-primary) px-6 py-3 text-lg font-medium text-white shadow-(--shadow-lift) transition hover:bg-(--color-primary-dark)"
+                  className="inline-flex items-center gap-2 rounded-xl bg-(--color-primary) px-5 py-2.5 text-base font-medium text-white shadow-(--shadow-lift) sm:px-6 sm:py-3 sm:text-lg transition hover:bg-(--color-primary-dark)"
                 >
                   استكشف المنصة
                   <FaArrowLeftLong />
                 </button>
                 <Link
                   to="/assessments"
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-lg font-medium text-(--color-primary) transition hover:bg-(--color-primary-soft)"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-base font-medium sm:px-6 sm:py-3 sm:text-lg text-(--color-primary) transition hover:bg-(--color-primary-soft)"
                 >
                   ابدأ تقييمًا ذاتيًا
                 </Link>
@@ -76,7 +76,7 @@ const closeExplore = useCallback(() => {
 
               <a
                 href="tel:16023"
-                className="animate-fade-up mt-6 inline-flex flex-wrap items-center gap-2 rounded-2xl bg-(--color-accent-green) px-4 py-3 text-base"
+                className="animate-fade-up mt-5 inline-flex flex-wrap items-center gap-2 rounded-2xl bg-(--color-accent-green) px-3.5 py-2.5 text-sm sm:mt-6 sm:px-4 sm:py-3 sm:text-base"
                 style={{ "--delay": "320ms" }}
               >
                 <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-green-500" />
