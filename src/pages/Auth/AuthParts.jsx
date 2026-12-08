@@ -93,9 +93,20 @@ const dateFieldSx = {
   "& .MuiPickersInputBase-sectionsContainer": { justifyContent: "flex-start", padding: "14px 0" },
 };
 
+// نسخة مدمجة لفلاتر اللوحة: نفس ارتفاع ولون الـ select والأزرار اللي جنبها.
+const compactSx = {
+  ...dateFieldSx,
+  "& .MuiPickersInputBase-root": { ...dateFieldSx["& .MuiPickersInputBase-root"], backgroundColor: "var(--color-surface)", "&.Mui-focused": { backgroundColor: "var(--color-surface)" },
+    // الحد ما بيتغيّرش بالـ hover ولا بضغطة الماوس، وبيتلوّن مع الكيبورد فقط
+    "&:hover .MuiPickersOutlinedInput-notchedOutline, &.Mui-focused .MuiPickersOutlinedInput-notchedOutline": { borderColor: "var(--color-border) !important", borderWidth: "1px !important" },
+    "html[data-keyboard] &.Mui-focused .MuiPickersOutlinedInput-notchedOutline": { borderColor: "var(--color-primary) !important" },
+  },
+  "& .MuiPickersInputBase-sectionsContainer": { justifyContent: "flex-start", padding: "13px 0", fontSize: "0.875rem", lineHeight: "20px" },
+};
+
 const CalendarIcon = () => <LuCalendar />;
 
-export function AuthDateInput({ label, value, onChange, onBlur, error, className = "" }) {
+export function AuthDateInput({ label, value, onChange, onBlur, error, className = "", openTo = "year", compact = false }) {
   const id = useId();
 
   return (
@@ -108,11 +119,11 @@ export function AuthDateInput({ label, value, onChange, onBlur, error, className
         onChange={(date) => onChange(date?.isValid() ? date.format("YYYY-MM-DD") : "")}
         format="DD/MM/YYYY"
         maxDate={dayjs()}
-        openTo="year"
+        openTo={openTo}
         views={["year", "month", "day"]}
         slots={{ openPickerIcon: CalendarIcon }}
         slotProps={{
-          textField: { id, fullWidth: true, sx: dateFieldSx, error: !!error, helperText: error, onBlur },
+          textField: { id, fullWidth: true, sx: compact ? compactSx : dateFieldSx, error: !!error, helperText: error, onBlur },
           openPickerButton: { sx: { p: 0, fontSize: 20, color: "var(--color-muted)" } },
         }}
       />

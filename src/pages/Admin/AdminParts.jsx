@@ -74,7 +74,7 @@ export function Pager({ page, pages, total, size, onChange }) {
             aria-current={n === page}
             onClick={() => onChange(n)}
             className={`grid h-[34px] w-[34px] cursor-pointer place-items-center rounded-[10px] border text-[13px] font-bold transition ${
-              n === page ? "border-(--color-primary) bg-(--color-primary) text-white" : "border-(--color-border) bg-(--color-surface) text-(--color-ink) hover:bg-(--color-primary-soft)"
+              n === page ? "border-(--color-primary) bg-(--color-primary) text-white hover:border-(--color-primary-dark) hover:bg-(--color-primary-dark)" : "border-(--color-border) bg-(--color-surface) text-(--color-ink) hover:bg-(--color-primary-soft)"
             }`}
           >
             {n}
