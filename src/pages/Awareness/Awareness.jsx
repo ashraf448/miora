@@ -378,7 +378,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { IoSearch } from "react-icons/io5";
-import { FaBookmark, FaRegBookmark, FaArrowLeftLong } from "react-icons/fa6";
+import { FaBookmark, FaRegBookmark } from "react-icons/fa6";
 import { articles } from "../../data/articles";
 import { videos } from "../../data/videos";
 import { addictionVideos } from "../../data/addictionVideos";
@@ -535,7 +535,7 @@ export default function Awareness() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.35, delay: Math.min(i, 6) * 0.04 }}
-                    className="group overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface) shadow-(--shadow-card) transition-shadow duration-300 hover:shadow-(--shadow-lift)"
+                    className="group relative overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface) shadow-(--shadow-card) transition-shadow duration-300 hover:shadow-(--shadow-lift)"
                   >
                     <div className="relative aspect-video overflow-hidden bg-(--color-primary-soft)">
                       <ArticleCover
@@ -551,7 +551,7 @@ export default function Awareness() {
                         onClick={() => toggleBookmark(article.id)}
                         aria-pressed={saved}
                         aria-label={saved ? "إزالة من المحفوظات" : "حفظ المقال"}
-                        className="absolute inset-s-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-(--color-primary) shadow transition hover:scale-110"
+                        className="absolute inset-s-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-(--color-primary) shadow transition hover:scale-110"
                       >
                         {saved ? <FaBookmark /> : <FaRegBookmark />}
                       </button>
@@ -559,15 +559,13 @@ export default function Awareness() {
 
                     <div className="p-5">
                       <p className="text-sm text-(--color-muted)">◷ {article.readTime} دقائق قراءة</p>
-                      <h3 className="mt-3 text-2xl font-bold leading-snug text-(--color-ink)">{article.title}</h3>
+                      <h3 className="mt-3 text-2xl font-bold leading-snug text-(--color-ink)">
+                        {/* after:inset-0 يمدّ الرابط على الكارت كله، وزر الحفظ فوقه بـ z-10 */}
+                        <Link to={`/awareness/${article.id}`} className="after:absolute after:inset-0 after:content-['']">
+                          {article.title}
+                        </Link>
+                      </h3>
                       <p className="mt-2 line-clamp-2 text-lg leading-7 text-(--color-muted)">{article.description}</p>
-                      <Link
-                        to={`/awareness/${article.id}`}
-                        className="mt-5 inline-flex items-center gap-2 font-bold text-(--color-primary) transition-all hover:gap-3"
-                      >
-                        اقرأ المقال
-                        <FaArrowLeftLong aria-hidden="true" />
-                      </Link>
                     </div>
                   </motion.article>
                 );

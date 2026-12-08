@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FaArrowLeftLong, FaPlay, FaVideo } from "react-icons/fa6";
+import { FaPlay, FaVideo } from "react-icons/fa6";
 import { excerpt, mediaPath, playPath } from "./media";
 
 export default function MediaCard({ item, headingLevel: Heading = "h3" }) {
@@ -8,12 +8,12 @@ export default function MediaCard({ item, headingLevel: Heading = "h3" }) {
   const hasImage = item.image && !failed;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface) shadow-(--shadow-card) transition-shadow duration-300 hover:shadow-(--shadow-lift)">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface) shadow-(--shadow-card) transition-shadow duration-300 hover:shadow-(--shadow-lift)">
       <Link
         to={playPath(item)}
         aria-hidden="true"
         tabIndex={-1}
-        className="relative block aspect-video shrink-0 overflow-hidden bg-(--color-primary-soft)"
+        className="relative z-10 block aspect-video shrink-0 overflow-hidden bg-(--color-primary-soft)"
       >
         {hasImage ? (
           <img
@@ -39,16 +39,13 @@ export default function MediaCard({ item, headingLevel: Heading = "h3" }) {
 
       <div className="flex flex-1 flex-col p-5">
         <p className="text-sm text-(--color-muted)">{item.source}</p>
-        <Heading className="mt-3 line-clamp-2 text-2xl font-bold leading-snug text-(--color-ink)">{item.title}</Heading>
+        <Heading className="mt-3 line-clamp-2 text-2xl font-bold leading-snug text-(--color-ink)">
+          {/* الرابط بيتمدّد على الكارت كله؛ الصورة فوقه بـ z-10 وبتفتح التشغيل مباشرة */}
+          <Link to={mediaPath(item)} className="after:absolute after:inset-0 after:content-['']">
+            {item.title}
+          </Link>
+        </Heading>
         <p className="mt-2 line-clamp-2 text-lg leading-7 text-(--color-muted)">{excerpt(item.details ?? item.description)}</p>
-        <Link
-          to={mediaPath(item)}
-          className="mt-auto inline-flex items-center gap-2 pt-5 font-bold text-(--color-primary) transition-all hover:gap-3"
-        >
-          شاهد الفيديو
-          <span className="sr-only">: {item.title}</span>
-          <FaArrowLeftLong aria-hidden="true" />
-        </Link>
       </div>
     </article>
   );
