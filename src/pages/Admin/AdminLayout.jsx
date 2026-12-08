@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
 import { LuLayoutDashboard, LuLogOut, LuMenu, LuUser, LuX } from "react-icons/lu";
+import logo from "../../assets/images/miora.webp";
 import PageLoader from "../../common/PageLoader";
 import ErrorPage from "../../common/ErrorPage/ErrorPage";
 import useAuth from "../../zustand/AuthSlice";
@@ -53,7 +54,7 @@ export default function AdminLayout() {
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
       <header className="flex items-center justify-between bg-(--color-sidebar) px-4 py-3 lg:hidden">
-        <p className="text-2xl font-extrabold text-white">ميورا</p>
+        <img src={logo} alt="ميورا" width="48" height="48" className="h-12 w-12 brightness-0 invert" />
         <button type="button" onClick={() => setMenuOpen(true)} aria-label="فتح القائمة" className="cursor-pointer rounded-xl p-2.5 text-2xl text-white transition hover:bg-white/10">
           <LuMenu />
         </button>
@@ -67,9 +68,9 @@ export default function AdminLayout() {
         }`}
       >
         <div className="mb-3 flex items-start justify-between px-2">
-          <div>
-            <p className="text-[26px] font-extrabold text-white">ميورا</p>
-            <p className="text-[13px] text-white/65">لوحة الإدارة</p>
+          <div className="flex items-center gap-3">
+            <img src={logo} alt="ميورا" width="56" height="56" className="h-14 w-14 brightness-0 invert" />
+            <p className="text-[15px] font-bold text-white/80">لوحة الإدارة</p>
           </div>
           <button type="button" onClick={() => setMenuOpen(false)} aria-label="إغلاق القائمة" className="cursor-pointer rounded-xl p-2 text-xl text-white/70 transition hover:bg-white/10 hover:text-white lg:hidden">
             <LuX />
