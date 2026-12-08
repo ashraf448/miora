@@ -44,9 +44,9 @@ const closeExplore = useCallback(() => {
   return (
     <main>
       <section className="relative isolate overflow-hidden">
-        <img src={heroBg} alt="" width="1536" height="864" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover object-left" />
+        <img src={heroBg} alt="" width="1536" height="864" fetchPriority="high" className="h-56 w-full object-cover object-left sm:h-72 md:absolute md:inset-0 md:-z-10 md:h-full" />
 
-        <div className="mx-auto grid w-full container items-center gap-12 px-6 pb-16 pt-12 md:min-h-[560px] md:grid-cols-2 md:pb-20 md:pt-16">
+        <div className="mx-auto grid w-full container items-center gap-12 px-6 pb-12 pt-8 md:min-h-[560px] md:grid-cols-2 md:pb-20 md:pt-16">
           <div className="text-start">
             <p className="animate-fade-up mb-4 text-lg font-bold text-(--color-primary)">مساحة هادئة، خطوة حقيقية.</p>
             <h1 className="animate-fade-up text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl" style={{ "--delay": "80ms" }}>
@@ -102,7 +102,7 @@ const closeExplore = useCallback(() => {
         </div>
       </section>
 
-      <section className="mx-auto w-full container px-6 md:pb-16">
+      <section className="mx-auto w-full container px-6 pt-12 md:pb-16 md:pt-16">
         <Reveal>
           <p className="text-[15px] font-medium text-(--color-primary)">تعرّف علينا</p>
           <h2 className="mt-2 text-[28px] font-bold leading-[1.3] sm:text-[40px]">ميورا في دقيقة</h2>
