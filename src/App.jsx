@@ -5,6 +5,7 @@ import { MotionConfig } from "framer-motion";
 import Layout from "./layout/Layout";
 import AuthLayout from "./pages/Auth/AuthLayout";
 import ErrorPage from "./common/ErrorPage/ErrorPage";
+import RequireAuth from "./common/RequireAuth/RequireAuth";
 import PageSkeleton from "./common/Skeleton/PageSkeleton";
 import {
   Home,
@@ -40,17 +41,17 @@ const router = createBrowserRouter([
         errorElement: <ErrorPage />,
         children: [
           { index: true, element: <Home /> },
-          { path: "addiction", element: <Addiction /> },
-          { path: "awareness", element: <Awareness /> },
-          { path: "awareness/video/:id", element: <MediaPage /> },
-          { path: "awareness/:id", element: <ArticleDetails /> },
-          { path: "relax", element: <Relax /> },
-          { path: "assessments", element: <Assessments /> },
-          { path: "ai", element: <Ai /> },
-          { path: "journal", element: <Journal /> },
-          { path: "about", element: <About /> },
-          { path: "help", element: <Help /> },
-          { path: "contact", element: <Contact /> },
+          { path: "addiction", element: <RequireAuth><Addiction /></RequireAuth> },
+          { path: "awareness", element: <RequireAuth><Awareness /></RequireAuth> },
+          { path: "awareness/video/:id", element: <RequireAuth><MediaPage /></RequireAuth> },
+          { path: "awareness/:id", element: <RequireAuth><ArticleDetails /></RequireAuth> },
+          { path: "relax", element: <RequireAuth><Relax /></RequireAuth> },
+          { path: "assessments", element: <RequireAuth><Assessments /></RequireAuth> },
+          { path: "ai", element: <RequireAuth><Ai /></RequireAuth> },
+          { path: "journal", element: <RequireAuth><Journal /></RequireAuth> },
+          { path: "about", element: <RequireAuth><About /></RequireAuth> },
+          { path: "help", element: <RequireAuth><Help /></RequireAuth> },
+          { path: "contact", element: <RequireAuth><Contact /></RequireAuth> },
           { path: "privacy", element: <Legal type="privacy" /> },
           { path: "terms", element: <Legal type="terms" /> },
           { path: "account", element: <Account /> },
