@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from "react";
-import { Navigate, NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
-import { LuLayoutDashboard, LuLogOut, LuMenu, LuX } from "react-icons/lu";
+import { Link, Navigate, NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
+import { LuLayoutDashboard, LuLogOut, LuMenu, LuUser, LuX } from "react-icons/lu";
 import PageLoader from "../../common/PageLoader";
 import ErrorPage from "../../common/ErrorPage/ErrorPage";
 import useAuth from "../../zustand/AuthSlice";
@@ -92,6 +92,10 @@ export default function AdminLayout() {
               <p className="text-xs text-white/65">مدير النظام</p>
             </div>
           </div>
+          <Link to="/account" className="flex w-full items-center gap-2 px-3 py-2 text-[13px] text-white/70 transition hover:text-white">
+            <LuUser />
+            العودة إلى صفحتي
+          </Link>
           <button type="button" onClick={signOut} className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-[13px] text-white/70 transition hover:text-white">
             <LuLogOut />
             تسجيل الخروج
