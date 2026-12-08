@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { LuLayoutDashboard } from "react-icons/lu";
 import toast from "react-hot-toast";
 import useAuth from "../../zustand/AuthSlice";
 import Modal from "../../common/Modal/Modal";
@@ -201,7 +202,13 @@ function AccountSettings({ user }) {
                 </button>
               );
             })}
-            <div className="mt-4 border-t border-slate-100 pt-4">
+            <div className="mt-4 space-y-1.5 border-t border-slate-100 pt-4">
+              {user.role === "admin" && (
+                <Link to="/admin" className="flex w-full items-center gap-3 rounded-2xl bg-blue-50/90 px-4 py-3 text-sm font-bold text-[#1E40AF] transition hover:bg-blue-100/80">
+                  <LuLayoutDashboard className="h-5 w-5" />
+                  <span>لوحة التحكم</span>
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => { logout(); navigate("/", { replace: true }); }}
