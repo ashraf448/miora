@@ -6,6 +6,8 @@ import useDocumentTitle from "../../hooks/useDocumentTitle";
 import DataTable from "./DataTable";
 import VideoGrid from "./VideoGrid";
 import SummaryCards from "./SummaryCards";
+import MuiRtlProvider from "../Auth/MuiRtlProvider";
+import { AuthDateInput } from "../Auth/AuthParts";
 import { ConfirmDelete, DetailModal, PageHeader, Pager, Select } from "./AdminParts";
 import { buttonClass, cardClass, inputClass } from "./adminStyles";
 import { useResource } from "./useResource";
@@ -79,7 +81,7 @@ function Table({ config }) {
 
       {config.summary && <SummaryCards summary={config.summary} items={items} />}
 
-      <div className="mb-5 flex flex-wrap items-center gap-3">
+      <div className="mb-5 flex flex-wrap items-end gap-3">
         <div className="relative min-w-60 flex-1">
           <LuSearch className="pointer-events-none absolute end-3.5 top-1/2 -translate-y-1/2 text-lg text-(--color-muted)" />
           <input type="search" value={query} onChange={update(setQuery)} placeholder={`ابحث في ${config.title}...`} aria-label={`ابحث في ${config.title}`} className={`${inputClass(false)} pe-10`} />
@@ -96,14 +98,26 @@ function Table({ config }) {
             </Select>
           </div>
         ))}
-        {config.dateRange &&
-          RANGE_FIELDS.map(([key, label]) => (
-            <div key={key} className="w-[calc(50%-0.375rem)] sm:w-44">
-              <input type="date" aria-label={label} value={range[key]} onChange={update((value) => setRange((r) => ({ ...r, [key]: value })))} className={inputClass(false)} />
-            </div>
-          ))}
         {config.dateRange && (
-          <button type="button" onClick={reset} className={buttonClass.secondary}>
+          <MuiRtlProvider>
+            {RANGE_FIELDS.map(([key, label]) => (
+              <AuthDateInput
+                key={key}
+                label={label}
+                value={range[key]}
+                onChange={(value) => {
+                  setRange((r) => ({ ...r, [key]: value }));
+                  setPage(1);
+                }}
+                openTo="day"
+                compact
+                className="w-[calc(50%-0.375rem)] sm:w-44"
+              />
+            ))}
+          </MuiRtlProvider>
+        )}
+        {config.dateRange && (
+          <button type="button" onClick={reset} className={`${buttonClass.secondary} h-[46px]`}>
             إعادة ضبط
           </button>
         )}
