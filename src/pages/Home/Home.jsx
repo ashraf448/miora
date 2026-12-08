@@ -46,8 +46,8 @@ const closeExplore = useCallback(() => {
       <section className="relative isolate overflow-hidden">
         <img src={heroBg} alt="" width="1536" height="864" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover object-left" />
 
-        <div className="mx-auto grid w-full container items-center gap-12 px-4 pb-8 pt-44 sm:px-6 sm:pt-56 md:min-h-[560px] md:grid-cols-2 md:pb-20 md:pt-16">
-          <div className="text-start max-md:rounded-3xl max-md:bg-white/85 max-md:p-6 max-md:shadow-(--shadow-card) max-md:backdrop-blur-sm">
+        <div className="mx-auto grid w-full container items-center gap-12 px-6 pb-16 pt-12 md:min-h-[560px] md:grid-cols-2 md:pb-20 md:pt-16">
+          <div className="text-start">
             <p className="animate-fade-up mb-4 text-lg font-bold text-(--color-primary)">مساحة هادئة، خطوة حقيقية.</p>
             <h1 className="animate-fade-up text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl" style={{ "--delay": "80ms" }}>
               مساحة آمنة تبدأ منها رحلة فهم نفسك
