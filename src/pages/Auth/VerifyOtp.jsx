@@ -24,7 +24,7 @@ export default function VerifyOtp() {
   const [error, setError] = useState("");
   const [seconds, setSeconds] = useState(RESEND_SECONDS);
   const refs = useRef([]);
-  const { email, purpose } = useLocation().state ?? {};
+  const { email, purpose, from } = useLocation().state ?? {};
   const isRegister = purpose === "register";
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export default function VerifyOtp() {
     if (isRegister) {
       const res = await verifyEmailHandler({ email, otp });
       if (res.success)
-        navigate("/login", { replace: true, state: { verified: true, from: "/account" } });
+        navigate("/login", { replace: true, state: { verified: true, from: from ?? "/account" } });
       else setError(res.message);
       return;
     }
