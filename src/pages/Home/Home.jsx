@@ -67,7 +67,7 @@ const closeExplore = useCallback(() => {
               </button>
               <Link
                 to="/assessments"
-                className="inline-flex items-center gap-2 rounded-xl border-[1.5px] border-(--color-primary) bg-white px-6 py-3 text-lg font-medium text-(--color-primary) transition hover:bg-(--color-primary-soft)"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-lg font-medium text-(--color-primary) transition hover:bg-(--color-primary-soft)"
               >
                 ابدأ تقييمًا ذاتيًا
               </Link>
