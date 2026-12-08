@@ -25,6 +25,10 @@ export const Register             = lazyPage(() => import("../pages/Auth/Registe
 export const ForgotPassword       = lazyPage(() => import("../pages/Auth/ForgotPassword"));
 export const VerifyOtp            = lazyPage(() => import("../pages/Auth/VerifyOtp"));
 export const ResetPassword        = lazyPage(() => import("../pages/Auth/ResetPassword"));
+export const AdminLayout          = lazyPage(() => import("../pages/Admin/AdminLayout"));
+export const AdminDashboard       = lazyPage(() => import("../pages/Admin/Dashboard"));
+export const AdminList            = lazyPage(() => import("../pages/Admin/ResourceList"));
+export const AdminForm            = lazyPage(() => import("../pages/Admin/ResourceForm"));
 
 const byPath = {
   "/": Home,

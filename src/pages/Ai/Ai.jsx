@@ -133,7 +133,7 @@
 //                 value={draft}
 //                 onChange={(e) => setDraft(e.target.value)}
 //                 placeholder="اكتب رسالتك هنا..."
-//                 className="mt-2 w-full resize-none rounded-lg bg-(--color-background) p-3 text-base outline-none placeholder:text-(--color-muted) focus:ring-1 focus:ring-(--color-primary)"
+//                 className="mt-2 w-full resize-none rounded-lg bg-(--color-background) p-3 text-base outline-none placeholder:text-(--color-muted) keyboard:ring-1 keyboard:ring-(--color-primary)"
 //               />
 //             </div>
 //             <button
@@ -426,7 +426,7 @@ export default function Ai() {
                   }
                 }}
                 placeholder="اكتب رسالتك هنا..."
-                className="h-12 max-h-12 min-h-12 min-w-0 flex-1 resize-none overflow-y-auto rounded-lg bg-(--color-background) p-3 text-base outline-none placeholder:text-(--color-muted) focus:ring-1 focus:ring-(--color-primary)"
+                className="h-12 max-h-12 min-h-12 min-w-0 flex-1 resize-none overflow-y-auto rounded-lg bg-(--color-background) p-3 text-base outline-none placeholder:text-(--color-muted) keyboard:ring-1 keyboard:ring-(--color-primary)"
               />
 
               <button

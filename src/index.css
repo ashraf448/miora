@@ -233,7 +233,9 @@ body {
   transform: scale(1.05);
 }
 
-:focus-visible {
+@custom-variant keyboard (html[data-keyboard] &:focus);
+
+html[data-keyboard] :focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 3px;
 }

@@ -10,6 +10,7 @@ export default function Layout() {
   const navigation = useNavigation();
   const { pathname } = useLocation();
   const isNavigating = navigation.state === "loading";
+  const isAdmin = pathname.startsWith("/admin");
 
   useEffect(() => {
     useAuth.getState().initiaAuth();
@@ -17,7 +18,7 @@ export default function Layout() {
 
   return (
     <div className="relative isolate flex min-h-screen flex-col" dir="rtl">
-      {pathname !== "/" && (
+      {pathname !== "/" && !isAdmin && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[26rem] bg-[radial-gradient(ellipse_at_top,var(--color-primary-soft),transparent_65%)]"
@@ -32,13 +33,13 @@ export default function Layout() {
           <span className="block h-full w-1/3 animate-pulse bg-(--color-primary)" />
         </div>
       )}
-      <Navbar />
+      {!isAdmin && <Navbar />}
       <div className="flex-1">
         <Suspense fallback={<PageLoader compact />}>
           <Outlet />
         </Suspense>
       </div>
-      <Footer />
+      {!isAdmin && <Footer />}
       <ScrollRestoration />
       <Toaster
         position="top-center"
