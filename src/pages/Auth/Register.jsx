@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Checkbox, FormControlLabel, FormHelperText, Radio, RadioGroup } from "@mui/material";
@@ -12,6 +12,7 @@ import { field } from "./authHelpers";
 export default function Register() {
   useDocumentTitle("إنشاء حساب");
   const navigate = useNavigate();
+  const from = useLocation().state?.from;
   const registerHandler = useAuth((s) => s.registerHandler);
   const isPending = useAuth((s) => s.isPendingRegister);
 const GENDERS = [
@@ -34,7 +35,7 @@ const GENDERS = [
   const res = await registerHandler(data);
   if (res.success) {
     navigate("/verify-otp", {
-      state: { email: data.email, purpose: "register" },
+      state: { email: data.email, purpose: "register", from },
       replace: true,
     });
   }
@@ -105,7 +106,7 @@ const GENDERS = [
 
       <p className="mt-6 text-center text-sm text-(--color-muted)">
         لديك حساب بالفعل؟{" "}
-        <Link to="/login" className="font-bold text-(--color-primary) hover:underline">
+        <Link to="/login" state={from ? { from } : undefined} className="font-bold text-(--color-primary) hover:underline">
           تسجيل الدخول
         </Link>
       </p>

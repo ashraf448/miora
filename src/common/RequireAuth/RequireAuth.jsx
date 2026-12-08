@@ -26,6 +26,7 @@ export default function RequireAuth({ children }) {
           </Link>
           <Link
             to="/register"
+            state={{ from: pathname }}
             className="flex-1 rounded-xl border border-(--color-border) px-6 py-3 text-center font-bold text-(--color-ink) transition hover:bg-(--color-primary-soft)"
           >
             حساب جديد

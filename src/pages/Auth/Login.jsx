@@ -79,7 +79,7 @@ export default function Login() {
 
       <p className="mt-6 text-center text-sm text-(--color-muted)">
         ليس لديك حساب؟{" "}
-        <Link to="/register" className="font-bold text-(--color-ink) hover:text-(--color-primary)">
+        <Link to="/register" state={location.state?.from ? { from: location.state.from } : undefined} className="font-bold text-(--color-ink) hover:text-(--color-primary)">
           إنشاء حساب جديد
         </Link>
       </p>
