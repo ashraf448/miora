@@ -1,0 +1,127 @@
+import { LuChevronDown, LuEye, LuPencil, LuPlay, LuTrash2 } from "react-icons/lu";
+import { Link } from "react-router-dom";
+import Modal from "../../common/Modal/Modal";
+import { buttonClass, inputClass } from "./adminStyles";
+
+const tones = {
+  green: "bg-(--color-accent-green) text-emerald-700",
+  orange: "bg-(--color-accent-orange) text-amber-700",
+  blue: "bg-(--color-primary-soft) text-(--color-primary)",
+};
+
+export function Badge({ tone, children }) {
+  return <span className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${tones[tone]}`}>{children}</span>;
+}
+
+export function PageHeader({ title, subtitle, children }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 className="text-2xl font-extrabold text-(--color-ink) md:text-[28px]">{title}</h1>
+        <p className="mt-1 text-sm text-(--color-muted)">{subtitle}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2.5">{children}</div>
+    </div>
+  );
+}
+
+export function Select({ error, children, ...props }) {
+  return (
+    <div className="relative">
+      <select {...props} className={`${inputClass(error)} cursor-pointer appearance-none pe-10`}>
+        {children}
+      </select>
+      <LuChevronDown className="pointer-events-none absolute end-3.5 top-1/2 -translate-y-1/2 text-(--color-muted)" />
+    </div>
+  );
+}
+
+export function RowActions({ editTo, onView, onRemove }) {
+  return (
+    <span className="flex items-center gap-3.5 text-lg">
+      {onView && (
+        <button type="button" aria-label="عرض" onClick={onView} className="cursor-pointer text-(--color-primary) transition hover:opacity-70">
+          <LuEye />
+        </button>
+      )}
+      {editTo && (
+        <Link to={editTo} aria-label="تعديل" className="text-(--color-primary) transition hover:opacity-70">
+          <LuPencil />
+        </Link>
+      )}
+      {onRemove && (
+        <button type="button" aria-label="حذف" onClick={onRemove} className="cursor-pointer text-red-600 transition hover:opacity-70">
+          <LuTrash2 />
+        </button>
+      )}
+    </span>
+  );
+}
+
+export function Pager({ page, pages, total, size, onChange }) {
+  const from = Math.min(total, (page - 1) * size + 1);
+  const to = Math.min(total, page * size);
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm text-(--color-muted)">
+      <span>{total ? `عرض ${from}–${to} من ${total}` : "لا توجد نتائج"}</span>
+      <div className="flex items-center gap-1.5">
+        {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+          <button
+            key={n}
+            type="button"
+            aria-current={n === page}
+            onClick={() => onChange(n)}
+            className={`grid h-[34px] w-[34px] cursor-pointer place-items-center rounded-[10px] border text-[13px] font-bold transition ${
+              n === page ? "border-(--color-primary) bg-(--color-primary) text-white" : "border-(--color-border) bg-(--color-surface) text-(--color-ink) hover:bg-(--color-primary-soft)"
+            }`}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function ConfirmDelete({ open, onCancel, onConfirm }) {
+  return (
+    <Modal open={open} onClose={onCancel} title="تأكيد الحذف" maxWidth="max-w-md" labelledBy="confirm-delete-title">
+      <p className="text-(--color-muted)">سيتم حذف هذا العنصر نهائيًا ولا يمكن التراجع عن ذلك.</p>
+      <div className="mt-6 flex justify-end gap-3">
+        <button type="button" onClick={onCancel} className={buttonClass.secondary}>
+          إلغاء
+        </button>
+        <button type="button" onClick={onConfirm} className={buttonClass.danger}>
+          حذف
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+export function VideoThumb({ src, className = "h-40" }) {
+  return (
+    <div className={`grid place-items-center bg-(--color-primary-soft) bg-cover bg-center ${className}`} style={src ? { backgroundImage: `url(${src})` } : undefined}>
+      <span className="grid h-[52px] w-[52px] place-items-center rounded-full bg-(--color-primary) text-xl text-white">
+        <LuPlay />
+      </span>
+    </div>
+  );
+}
+
+export function DetailModal({ item, detail, onClose }) {
+  return (
+    <Modal open={!!item} onClose={onClose} title={item?.[detail.title]} maxWidth="max-w-lg" labelledBy="detail-title">
+      <dl className="space-y-4">
+        {item &&
+          detail.fields.map(([key, label]) => (
+            <div key={key}>
+              <dt className="text-[13px] font-bold text-(--color-muted)">{label}</dt>
+              <dd className="mt-1 whitespace-pre-line text-(--color-ink)">{item[key]}</dd>
+            </div>
+          ))}
+      </dl>
+    </Modal>
+  );
+}

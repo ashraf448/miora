@@ -25,7 +25,7 @@ const schema = z.object({
 });
 
 const inputClass = (error) =>
-  `w-full rounded-xl border bg-(--color-background) px-4 py-3 outline-none transition placeholder:text-(--color-muted)/70 focus:border-(--color-primary) focus:bg-white ${
+  `w-full rounded-xl border bg-(--color-background) px-4 py-3 outline-none transition placeholder:text-(--color-muted)/70 keyboard:border-(--color-primary) keyboard:bg-white ${
     error ? "border-red-400" : "border-(--color-border)"
   }`;
 

@@ -35,7 +35,7 @@ const tabs = [
 ];
 
 const inputClass =
-  "w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-slate-900 transition focus:border-[#1E40AF] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#1E40AF]/10";
+  "w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-slate-900 transition keyboard:border-[#1E40AF] keyboard:bg-white keyboard:outline-none keyboard:ring-4 keyboard:ring-[#1E40AF]/10";
 const primaryButton =
   "cursor-pointer rounded-2xl bg-[#1E40AF] px-7 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]";
 

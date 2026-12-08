@@ -26,6 +26,10 @@ import {
   ForgotPassword,
   VerifyOtp,
   ResetPassword,
+  AdminLayout,
+  AdminDashboard,
+  AdminList,
+  AdminForm,
 } from "./routes/lazyPages";
 
 // الـ router لازم يتعمل مرة واحدة برّه الـ component،
@@ -54,6 +58,16 @@ const router = createBrowserRouter([
           { path: "privacy", element: <Legal type="privacy" /> },
           { path: "terms", element: <Legal type="terms" /> },
           { path: "account", element: <Account /> },
+          {
+            path: "admin",
+            element: <AdminLayout />,
+            children: [
+              { index: true, element: <AdminDashboard /> },
+              { path: ":resource", element: <AdminList /> },
+              { path: ":resource/new", element: <AdminForm /> },
+              { path: ":resource/:id", element: <AdminForm /> },
+            ],
+          },
           {
             // صفحات الدخول جوّه الـ Layout عشان الـ Navbar والـ Footer يظهروا
             element: <AuthLayout />,

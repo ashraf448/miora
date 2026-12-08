@@ -406,7 +406,7 @@ function ThoughtChallenge() {
                   placeholder={step.placeholder}
                   rows={step.type === "text" ? 3 : 2}
                   maxLength={300}
-                  className="mt-4 w-full resize-y rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-3 text-lg leading-8 outline-none transition focus:border-(--color-primary)"
+                  className="mt-4 w-full resize-y rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-3 text-lg leading-8 outline-none transition keyboard:border-(--color-primary)"
                 />
               </>
             )}
