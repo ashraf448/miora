@@ -17,6 +17,21 @@ const links = [
   { to: "/journal", label: "مذكراتي" },
 ];
 
+const pixel = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+pixel.canvas.width = pixel.canvas.height = 1;
+
+const isDarkBehind = (elements) => {
+  for (const el of elements) {
+    if (el.hasAttribute("data-nav-dark")) return true;
+    pixel.clearRect(0, 0, 1, 1);
+    pixel.fillStyle = getComputedStyle(el).backgroundColor;
+    pixel.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
+    if (a > 230) return 0.2126 * r + 0.7152 * g + 0.0722 * b < 110;
+  }
+  return false;
+};
+
 function DesktopLink({ to, label, end, onDark }) {
   return (
     <NavLink
@@ -70,8 +85,7 @@ export default function Navbar() {
       setScrolled(window.scrollY > 12);
       const header = headerRef.current;
       const { left, top, width, height } = header.getBoundingClientRect();
-      const behind = document.elementsFromPoint(left + width / 2, top + height / 2).find((el) => !header.contains(el));
-      setOnDark(!!behind?.closest("[data-nav-dark]"));
+      setOnDark(isDarkBehind(document.elementsFromPoint(left + width / 2, top + height / 2).filter((el) => !header.contains(el))));
     };
     const onScroll = () => {
       frame ||= requestAnimationFrame(update);
