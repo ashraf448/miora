@@ -88,7 +88,7 @@ export default function Navbar() {
       setScrolled(window.scrollY > 12);
       const header = headerRef.current;
       const { left, top, width, height } = header.getBoundingClientRect();
-      setOnDark(isDarkBehind(document.elementsFromPoint(left + width / 2, top + height / 2).filter((el) => !header.contains(el))));
+      setOnDark(window.matchMedia("(min-width: 1024px)").matches && isDarkBehind(document.elementsFromPoint(left + width / 2, top + height / 2).filter((el) => !header.contains(el))));
     };
     const onScroll = () => {
       frame ||= requestAnimationFrame(update);
