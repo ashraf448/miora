@@ -371,7 +371,7 @@ export const articles = [
     title: "تسمية المشاعر: خطوة أولى لفهم نفسك",
     category: "فهم المشاعر",
     readTime: 4,
-    image: "/images/articles/naming-feelings.svg",
+    image: "/images/articles/naming-feelings.webp",
     imageAlt: "دفتر مفتوح بجانب وجوه صغيرة بألوان مختلفة تعبّر عن مشاعر متنوعة",
     description: "حين نعطي شعورنا اسمًا، يصبح التعامل معه أوضح وأقل إرباكًا.",
     content: [
@@ -404,7 +404,7 @@ export const articles = [
     title: "مساحة هادئة وسط ضغط اليوم",
     category: "التوتر والضغط النفسي",
     readTime: 5,
-    image: "/images/articles/calm-space.svg",
+    image: "/images/articles/calm-space.webp",
     imageAlt: "ركن هادئ فيه كرسي مريح ونافذة ومصباح ونبتة",
     description: "خطوات عملية قصيرة تساعدك على تهدئة إيقاع يوم مزدحم.",
     content: [
@@ -445,7 +445,7 @@ export const articles = [
     title: "التنفس الواعي في ثلاث دقائق",
     category: "مهارات التعامل",
     readTime: 6,
-    image: "/images/articles/mindful-breathing.svg",
+    image: "/images/articles/mindful-breathing.webp",
     imageAlt: "شخص جالس يتنفس بهدوء داخل دوائر متسعة كالموجات",
     description: "تمرين بسيط يمكنك استخدامه عندما تحتاج إلى لحظة توقف.",
     content: [
@@ -485,7 +485,7 @@ export const articles = [
     title: "روتين مسائي يدعم راحتك",
     category: "النوم والراحة",
     readTime: 7,
-    image: "/images/articles/evening-routine.svg",
+    image: "/images/articles/evening-routine.webp",
     imageAlt: "مساء هادئ بقمر ونجوم وكوب شاي دافئ وكتب",
     description: "تغييرات واقعية تهيّئ جسمك وذهنك للراحة دون مثالية.",
     content: [
@@ -519,7 +519,7 @@ export const articles = [
     title: "لماذا تساعدنا الكتابة على التأمل؟",
     category: "التأمل الذاتي",
     readTime: 4,
-    image: "/images/articles/writing-reflection.svg",
+    image: "/images/articles/writing-reflection.webp",
     imageAlt: "مكتب عليه ورقة وقلم ومصباح وفقاعة فكرة بقلب",
     description: "استخدم الورق لترتيب أفكارك بلا حكم أو ضغط.",
     content: [
@@ -552,7 +552,7 @@ export const articles = [
     title: "عادات صغيرة يمكن الاستمرار عليها",
     category: "العادات الصحية",
     readTime: 5,
-    image: "/images/articles/small-habits.svg",
+    image: "/images/articles/small-habits.webp",
     imageAlt: "درجات صغيرة متصاعدة عليها علامات إنجاز وتنمو فوقها نبتة",
     description: "ابدأ بخطوة تناسب يومك بدل مطاردة تغيير كبير ومفاجئ.",
     content: [
@@ -586,7 +586,7 @@ export const articles = [
     title: "فهم الرغبة الملحّة دون مقاومتها بعنف",
     category: "الوعي بالإدمان",
     readTime: 6,
-    image: "/images/articles/understanding-urges.svg",
+    image: "/images/articles/understanding-urges.webp",
     imageAlt: "موجة عالية ترتفع ثم تهدأ بينما شخص يراقبها من الشاطئ",
     description: "تعلّم ملاحظة الرغبة وعبورها بخطوات آمنة وغير وصمية.",
     content: [
@@ -620,7 +620,7 @@ export const articles = [
     title: "الوعي بالإدمان يبدأ بالتعاطف",
     category: "الوعي بالإدمان",
     readTime: 7,
-    image: "/images/articles/addiction-compassion.svg",
+    image: "/images/articles/addiction-compassion.webp",
     imageAlt: "شخص يضع يده بلطف على كتف شخص آخر وفوقهما قلب",
     description: "لغة محترمة ومعلومات هادئة تساعد على الوقاية وطلب الدعم.",
     content: [
@@ -654,7 +654,7 @@ export const articles = [
     title: "كيف تؤثر الضغوط في عاداتنا؟",
     category: "التوتر والضغط النفسي",
     readTime: 4,
-    image: "/images/articles/stress-and-habits.svg",
+    image: "/images/articles/stress-and-habits.webp",
     imageAlt: "خط متشابك يتحول إلى مسار منتظم من خطوات صغيرة",
     description: "لاحظ الرابط بين المواقف الصعبة والسلوك المتكرر بهدوء.",
     content: [
@@ -694,7 +694,7 @@ export const articles = [
     title: "الحدود الصحية ليست أنانية",
     category: "العلاقات",
     readTime: 5,
-    image: "/images/articles/healthy-boundaries.svg",
+    image: "/images/articles/healthy-boundaries.webp",
     imageAlt: "شخص داخل دائرة منقطة تمثل حدوده، حولها أشخاص آخرون",
     description: "طرق واضحة ومحترمة للتعبير عن احتياجاتك في العلاقات.",
     content: [
@@ -727,7 +727,7 @@ export const articles = [
     title: "كيف تطلب الدعم عندما تحتاجه؟",
     category: "طلب المساعدة",
     readTime: 6,
-    image: "/images/articles/asking-for-support.svg",
+    image: "/images/articles/asking-for-support.webp",
     imageAlt: "شخصان يمدّان أيديهما نحو بعضهما وفوقهما فقاعتا حوار",
     description: "خطوات صغيرة لبدء حديث صادق مع شخص تثق به.",
     content: [
@@ -760,7 +760,7 @@ export const articles = [
     title: "التعثّر لا يلغي التقدّم",
     category: "تغيير العادات",
     readTime: 7,
-    image: "/images/articles/setbacks-are-not-failure.svg",
+    image: "/images/articles/setbacks-are-not-failure.webp",
     imageAlt: "خط يرتفع مع هبوط صغير ثم يواصل الصعود نحو علم",
     description: "نظرة واقعية للانتكاسات وكيفية العودة بخطة أكثر لطفًا.",
     content: [
