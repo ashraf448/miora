@@ -44,8 +44,7 @@ const closeExplore = useCallback(() => {
   return (
     <main>
       <section className="relative isolate overflow-hidden">
-        <img src={heroBg} alt="" width="1536" height="864" fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-left" />
-        <div className="absolute inset-0 -z-10 max-md:bg-(--color-background)/70 md:bg-linear-to-l md:from-(--color-background)/85 md:from-30% md:via-(--color-background)/40 md:via-55% md:to-transparent md:to-80%" />
+        <img src={heroBg} alt="" width="1536" height="864" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover object-left" />
 
         <div className="mx-auto grid w-full container items-center gap-12 px-6 pb-16 pt-12 md:min-h-[560px] md:grid-cols-2 md:pb-20 md:pt-16">
           <div className="text-start">
