@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { LuChevronDown, LuEye, LuPencil, LuPlay, LuTrash2 } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import Modal from "../../common/Modal/Modal";
@@ -102,11 +103,41 @@ export function ConfirmDelete({ open, onCancel, onConfirm }) {
 
 export function VideoThumb({ src, className = "h-40" }) {
   return (
-    <div className={`grid place-items-center bg-(--color-primary-soft) bg-cover bg-center ${className}`} style={src ? { backgroundImage: `url(${src})` } : undefined}>
-      <span className="grid h-[52px] w-[52px] place-items-center rounded-full bg-(--color-primary) text-xl text-white">
-        <LuPlay />
+    <div className={`bg-(--color-primary-soft) bg-cover bg-center ${className}`} style={src ? { backgroundImage: `url(${src})` } : undefined} />
+  );
+}
+
+// نفس زر التشغيل بتاع الموقع؛ لما تدوس عليه الفيديو بيشتغل فعلًا في المعاينة.
+export function VideoPreview({ videoId, thumb, title }) {
+  const [playing, setPlaying] = useState(false);
+  const box = "relative aspect-video overflow-hidden rounded-[14px] bg-[linear-gradient(135deg,var(--color-sidebar),var(--color-primary))]";
+
+  if (playing && videoId)
+    return (
+      <div className={box}>
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
+          title={title || "معاينة الفيديو"}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          className="h-full w-full"
+        />
+      </div>
+    );
+
+  return (
+    <button
+      type="button"
+      disabled={!videoId}
+      onClick={() => setPlaying(true)}
+      aria-label="تشغيل المعاينة"
+      className={`group grid w-full cursor-pointer place-items-center bg-cover bg-center disabled:cursor-default ${box}`}
+      style={thumb ? { backgroundImage: `url(${thumb})` } : undefined}
+    >
+      <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-2xl text-(--color-primary) shadow-[0_10px_30px_rgba(0,0,0,0.25)] transition-transform group-hover:scale-[1.08]">
+        <LuPlay className="translate-x-0.5 fill-current" aria-hidden="true" />
       </span>
-    </div>
+    </button>
   );
 }
 

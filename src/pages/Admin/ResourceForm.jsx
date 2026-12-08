@@ -6,7 +6,7 @@ import PageLoader from "../../common/PageLoader";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 import { FormCard, FormField } from "./AdminFields";
 import { fetchYoutubeInfo, isYoutubeId, youtubeId, youtubeThumb } from "../../utils/youtube";
-import { Badge, PageHeader, VideoThumb } from "./AdminParts";
+import { Badge, PageHeader, VideoPreview } from "./AdminParts";
 import { buttonClass } from "./adminStyles";
 import { statusLabels } from "./resources";
 import { saveResource, useResourceItem } from "./useResource";
@@ -84,7 +84,7 @@ function FormBody({ config, item, id }) {
           <div className="space-y-4 lg:w-[340px]">
             {asideTitles.map((title, index) => (
               <FormCard key={title} title={title}>
-                {index === 0 && config.preview && <VideoThumb className="h-40 overflow-hidden rounded-[14px]" src={videoId && youtubeThumb(youtubeId(videoId))} />}
+                {index === 0 && config.preview && <VideoPreview key={vid} videoId={isYoutubeId(vid) ? vid : ""} thumb={isYoutubeId(vid) ? youtubeThumb(vid) : ""} title={getValues("title")} />}
                 {index === 0 && lookupState && (
                   <p className="text-xs font-bold text-(--color-muted)" role="status">
                     {{ loading: "جاري سحب بيانات الفيديو…", done: "تم سحب العنوان والقناة من YouTube", failed: "تعذّر سحب البيانات، أدخلها يدويًا" }[lookupState]}
