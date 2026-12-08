@@ -20,9 +20,12 @@ const links = [
 const pixel = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
 pixel.canvas.width = pixel.canvas.height = 1;
 
+const MIN_SURFACE = 160;
+
 const isDarkBehind = (elements) => {
   for (const el of elements) {
     if (el.hasAttribute("data-nav-dark")) return true;
+    if (el.offsetWidth < MIN_SURFACE || el.offsetHeight < MIN_SURFACE) continue;
     pixel.clearRect(0, 0, 1, 1);
     pixel.fillStyle = getComputedStyle(el).backgroundColor;
     pixel.fillRect(0, 0, 1, 1);
