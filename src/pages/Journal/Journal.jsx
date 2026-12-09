@@ -27,6 +27,11 @@ const MAX_CONTENT = 5000;
 const makeId = () =>
   globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
+function MoodIcon({ mood, className }) {
+  const Icon = mood.icon;
+  return <Icon aria-hidden="true" className={className} />;
+}
+
 const emptyForm = { title: "", content: "", mood: "" };
 
 const formatDate = (date) =>
@@ -242,7 +247,7 @@ export default function Journal() {
                           title={mood?.label}
                           className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-(--color-primary-soft) text-xl text-(--color-primary)"
                         >
-                          {mood ? mood.emoji : <MdOutlineChat />}
+                          {mood ? <MoodIcon mood={mood} /> : <MdOutlineChat />}
                         </span>
                       </div>
 
@@ -343,13 +348,13 @@ export default function Journal() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setForm((f) => ({ ...f, mood: active ? "" : m.id }))}
-                    className={`rounded-full border px-3 py-1.5 text-sm transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${
                       active
                         ? "border-(--color-primary) bg-(--color-primary-soft) font-bold text-(--color-primary)"
                         : "border-(--color-border) hover:border-(--color-primary)"
                     }`}
                   >
-                    {m.emoji} {m.label}
+                    <MoodIcon mood={m} className="text-base" /> {m.label}
                   </button>
                 );
               })}
@@ -397,9 +402,13 @@ export default function Journal() {
       <Modal open={!!selectedNote} onClose={() => setSelectedId(null)} title={selectedNote?.title ?? ""} labelledBy="note-read-title">
         {selectedNote && (
           <>
-            <p className="-mt-3 mb-5 text-sm text-(--color-muted)">
+            <p className="-mt-3 mb-5 flex items-center gap-1.5 text-sm text-(--color-muted)">
               {formatDate(selectedNote.updatedAt)}
-              {getMood(selectedNote.mood) && ` · ${getMood(selectedNote.mood).emoji} ${getMood(selectedNote.mood).label}`}
+              {getMood(selectedNote.mood) && (
+                <>
+                  · <MoodIcon mood={getMood(selectedNote.mood)} /> {getMood(selectedNote.mood).label}
+                </>
+              )}
             </p>
             <div className="whitespace-pre-wrap wrap-break-word text-lg leading-9 text-(--color-muted)">{selectedNote.content}</div>
             <div className="mt-8 flex flex-wrap gap-3 border-t border-(--color-border) pt-6">

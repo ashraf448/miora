@@ -1,3 +1,5 @@
+import { LuHeart, LuLeaf, LuMoon, LuWind } from "react-icons/lu";
+
 /**
  * تقييمات ذاتية تأملية — مش أدوات تشخيص.
  * كل سؤال بيتجاوب عليه بنفس المقياس، والدرجة الأعلى = صعوبة أكبر.
@@ -17,7 +19,7 @@ export const assessments = [
     intro: "فكّر في آخر أسبوعين، وجاوب بصراحة من غير ما تحكم على نفسك.",
     accent: "accent-blue",
     iconColor: "text-(--color-primary)",
-    emoji: "💙",
+    icon: LuHeart,
     minutes: "٣–٥",
     questions: [
       "حسّيت بحزن أو ضيق من غير سبب واضح",
@@ -39,7 +41,7 @@ export const assessments = [
     intro: "فكّر في الشهر اللي فات وإزاي كنت بتتعامل مع ضغوط يومك.",
     accent: "accent-green",
     iconColor: "text-emerald-600",
-    emoji: "🌬️",
+    icon: LuWind,
     minutes: "٣–٥",
     questions: [
       "حسّيت إن مسؤولياتك أكبر من قدرتك",
@@ -61,7 +63,7 @@ export const assessments = [
     intro: "فكّر في نومك خلال آخر أسبوعين.",
     accent: "accent-purple",
     iconColor: "text-violet-600",
-    emoji: "🌙",
+    icon: LuMoon,
     minutes: "٣–٥",
     questions: [
       "لقيت صعوبة في النوم أو بتقعد صاحي بعد ما تنام",
@@ -83,7 +85,7 @@ export const assessments = [
     intro: "الأسئلة دي عن أي عادة بتحس إنها واخدة منك أكتر مما تحب (تدخين، موبايل، ألعاب، مراهنات، مواد...).",
     accent: "accent-orange",
     iconColor: "text-orange-500",
-    emoji: "🍃",
+    icon: LuLeaf,
     minutes: "٣–٥",
     questions: [
       "استخدمت العادة دي أكتر أو أطول مما كنت ناوي",
