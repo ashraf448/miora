@@ -1,4 +1,4 @@
-import { LuCircleHelp, LuFileText, LuMail, LuUsers, LuVideo } from "react-icons/lu";
+import { LuCircleHelp, LuFileText, LuMail, LuUserCheck, LuUserPlus, LuUsers, LuUserX, LuVideo } from "react-icons/lu";
 import { articleSchema, faqSchema, userSchema, videoSchema } from "../../validations/adminSchemas";
 import { youtubeUrl } from "../../utils/youtube";
 import { Badge } from "./AdminParts";
@@ -118,10 +118,10 @@ export const resources = {
     dateRange: true,
     filters: [{ key: "status", label: "الحالة", all: "كل الحالات", options: toOptions(userStatuses) }],
     summary: [
-      { label: "إجمالي المستخدمين", value: (items) => items.length },
-      { label: "الحسابات النشطة", value: (items) => countBy(items, "active"), note: share("active") },
-      { label: "الحسابات المعلّقة", value: (items) => countBy(items, "suspended") },
-      { label: "جدد هذا الشهر", value: (items) => items.filter(isThisMonth).length },
+      { label: "إجمالي المستخدمين", icon: LuUsers, value: (items) => items.length },
+      { label: "الحسابات النشطة", icon: LuUserCheck, value: (items) => countBy(items, "active"), note: share("active") },
+      { label: "الحسابات المعلّقة", icon: LuUserX, value: (items) => countBy(items, "suspended") },
+      { label: "جدد هذا الشهر", icon: LuUserPlus, value: (items) => items.filter(isThisMonth).length },
     ],
     columns: [
       { key: "name", label: "المستخدم", bold: true, render: (row) => `${row.firstName} ${row.lastName}` },
