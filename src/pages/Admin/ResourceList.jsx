@@ -133,12 +133,16 @@ function Table({ config }) {
           {isGrid ? (
             <VideoGrid rows={rows} editPath={editPath} onRemove={setTarget} />
           ) : (
-            <div className={`${cardClass} py-5`}>
+            <div className={`${cardClass} pt-5`}>
               <DataTable columns={config.columns} rows={rows} editPath={editPath} onView={config.detail && setViewed} onRemove={setTarget} />
               <Pager page={current} pages={pages} total={filtered.length} size={pageSize} onChange={setPage} />
             </div>
           )}
-          {isGrid && <Pager page={current} pages={pages} total={filtered.length} size={pageSize} onChange={setPage} />}
+          {isGrid && (
+            <div className={`${cardClass} mt-4`}>
+              <Pager page={current} pages={pages} total={filtered.length} size={pageSize} onChange={setPage} />
+            </div>
+          )}
         </>
       )}
 
