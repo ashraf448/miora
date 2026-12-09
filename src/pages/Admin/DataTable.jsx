@@ -15,12 +15,16 @@ export default function DataTable({ columns, rows, editPath, onView, onRemove })
           style={{ gridTemplateColumns: template }}
           className="hidden items-center gap-4 rounded-xl bg-(--color-primary-soft) px-4 py-3 text-[13px] font-bold text-(--color-primary) md:grid"
         >
-          {columns.map((c) => (
-            <span key={c.key} role="columnheader">
+          {columns.map((c, i) => (
+            <span key={c.key} role="columnheader" className={i > 0 ? "text-center" : undefined}>
               {c.label}
             </span>
           ))}
-          {hasActions && <span role="columnheader">إجراءات</span>}
+          {hasActions && (
+            <span role="columnheader" className="text-center">
+              إجراءات
+            </span>
+          )}
         </div>
 
         {rows.map((row) => (
@@ -30,14 +34,14 @@ export default function DataTable({ columns, rows, editPath, onView, onRemove })
             style={{ gridTemplateColumns: template }}
             className="mb-3 flex flex-col gap-2.5 rounded-xl border border-(--color-border) px-4 py-4 text-sm md:mb-0 md:grid md:items-center md:gap-4 md:rounded-none md:border-0 md:border-b md:py-3.5"
           >
-            {columns.map((c) => (
-              <span key={c.key} role="cell" className={`flex items-center justify-between gap-3 md:block ${c.bold ? "font-bold text-(--color-ink)" : "text-(--color-muted)"}`}>
+            {columns.map((c, i) => (
+              <span key={c.key} role="cell" className={`flex items-center justify-between gap-3 md:block ${i > 0 ? "md:text-center" : ""} ${c.bold ? "font-bold text-(--color-ink)" : "text-(--color-muted)"}`}>
                 <span className="text-xs font-bold text-(--color-primary) md:hidden">{c.label}</span>
                 <span>{c.render ? c.render(row) : row[c.key]}</span>
               </span>
             ))}
             {hasActions && (
-              <span role="cell" className="flex justify-end border-t border-(--color-border) pt-3 md:block md:border-0 md:pt-0">
+              <span role="cell" className="flex justify-end border-t border-(--color-border) pt-3 md:flex md:justify-center md:border-0 md:pt-0">
                 <RowActions editTo={editPath && `${editPath}/${idOf(row)}`} onView={onView && (() => onView(row))} onRemove={onRemove && (() => onRemove(idOf(row)))} />
               </span>
             )}
