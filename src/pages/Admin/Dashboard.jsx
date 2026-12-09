@@ -25,7 +25,7 @@ export default function Dashboard() {
   useDocumentTitle("لوحة التحكم");
   const { data: stats } = useStats();
   const { data: activity } = useActivity();
-  const { items } = useResource("articles");
+  const { items, isPending } = useResource("articles");
   const columns = resources.articles.columns.filter((c) => c.key !== "category");
 
   return (
@@ -59,7 +59,11 @@ export default function Dashboard() {
               عرض الكل
             </Link>
           </div>
-          <DataTable columns={columns} rows={items.slice(0, RECENT)} />
+          {items.length > 0 ? (
+            <DataTable columns={columns} rows={items.slice(0, RECENT)} />
+          ) : (
+            <p className="px-5 py-6 text-center text-sm text-(--color-muted)">{isPending ? "جاري التحميل…" : "لا توجد مقالات بعد"}</p>
+          )}
         </div>
 
         <div className={`${cardClass} space-y-4 self-start p-5 max-xl:self-stretch`}>
