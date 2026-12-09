@@ -69,7 +69,7 @@ export default function AdminLayout() {
       >
         <div className="mb-3 flex items-start justify-between px-2">
           <div className="flex items-center gap-3">
-            <img src={logo} alt="ميورا" width="56" height="56" className="h-14 w-14 brightness-0 invert" />
+            <img src={logo} alt="ميورا" width="56" height="56" className="h-14 w-14 brightness-0 invert opacity-80" />
             <p className="text-[15px] font-bold text-white/80">لوحة الإدارة</p>
           </div>
           <button type="button" onClick={() => setMenuOpen(false)} aria-label="إغلاق القائمة" className="cursor-pointer rounded-xl p-2 text-xl text-white/70 transition hover:bg-white/10 hover:text-white lg:hidden">
