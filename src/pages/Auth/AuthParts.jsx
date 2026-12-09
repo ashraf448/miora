@@ -104,6 +104,17 @@ const compactSx = {
   "& .MuiPickersInputBase-sectionsContainer": { justifyContent: "flex-start", padding: "13px 0", fontSize: "0.875rem", lineHeight: "20px" },
 };
 
+// تقويم أصغر لفلاتر اللوحة (الافتراضي 320px عرض وخانات 36px).
+const smallCalendarSx = {
+  "& .MuiDateCalendar-root": { width: 264, height: "auto", maxHeight: "none", paddingBottom: "8px" },
+  "& .MuiPickersCalendarHeader-root": { margin: "4px 0 0", paddingInline: "12px 8px", minHeight: 32 },
+  "& .MuiPickersCalendarHeader-label": { fontSize: "0.875rem" },
+  "& .MuiDayCalendar-weekDayLabel": { width: 32, height: 32, fontSize: "0.75rem" },
+  "& .MuiPickersDay-root": { width: 32, height: 32, fontSize: "0.8125rem" },
+  "& .MuiPickersSlideTransition-root": { minHeight: 192 },
+  "& .MuiYearCalendar-root, & .MuiMonthCalendar-root": { width: 264 },
+};
+
 const CalendarIcon = () => <LuCalendar />;
 
 export function AuthDateInput({ label, value, onChange, onBlur, error, className = "", openTo = "year", compact = false }) {
@@ -111,7 +122,7 @@ export function AuthDateInput({ label, value, onChange, onBlur, error, className
 
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-4 block text-sm font-bold">
+      <label htmlFor={id} className={compact ? "sr-only" : "mb-4 block text-sm font-bold"}>
         {label}
       </label>
       <DatePicker
@@ -125,6 +136,7 @@ export function AuthDateInput({ label, value, onChange, onBlur, error, className
         slotProps={{
           textField: { id, fullWidth: true, sx: compact ? compactSx : dateFieldSx, error: !!error, helperText: error, onBlur },
           openPickerButton: { sx: { p: 0, fontSize: 20, color: "var(--color-muted)" } },
+          desktopPaper: compact ? { sx: smallCalendarSx } : undefined,
         }}
       />
     </div>
