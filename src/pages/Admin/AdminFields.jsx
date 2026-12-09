@@ -95,7 +95,23 @@ function ImageField({ field, control }) {
   );
 }
 
+function SelectField({ field, control, error }) {
+  const { field: f } = useController({ name: field.name, control });
+  return (
+    <Label id={field.name} label={field.label} error={error}>
+      <Select error={error} id={field.name} name={field.name} value={f.value} onChange={(e) => f.onChange(e.target.value)}>
+        {field.options.map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </Select>
+    </Label>
+  );
+}
+
 export function FormField({ field, register, control, errors }) {
+  if (field.type === "select") return <SelectField field={field} control={control} error={errors[field.name]} />;
   if (field.type === "sections") return <SectionsField field={field} register={register} control={control} errors={errors} />;
   if (field.type === "image") return <ImageField field={field} control={control} />;
 
@@ -106,16 +122,7 @@ export function FormField({ field, register, control, errors }) {
   return (
     <Label id={field.name} label={field.label} error={error}>
       {field.type === "textarea" && <textarea rows={field.rows} className={inputClass(error)} {...props} {...registered} />}
-      {field.type === "select" && (
-        <Select error={error} {...props} {...registered}>
-          {field.options.map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </Select>
-      )}
-      {!["textarea", "select"].includes(field.type) && <input type={field.type ?? "text"} className={inputClass(error)} {...props} {...registered} />}
+      {field.type !== "textarea" && <input type={field.type ?? "text"} className={inputClass(error)} {...props} {...registered} />}
     </Label>
   );
 }

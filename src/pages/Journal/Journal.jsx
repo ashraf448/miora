@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast";
 import {
-  MdKeyboardArrowDown,
   MdOutlineChat,
   MdOutlineDelete,
   MdOutlineEdit,
@@ -15,6 +14,7 @@ import { TbPencilMinus } from "react-icons/tb";
 import { IoSearch } from "react-icons/io5";
 
 import Modal from "../../common/Modal/Modal";
+import Dropdown from "../../common/Dropdown/Dropdown";
 import { Reveal } from "../../common/Motion/Reveal";
 import { getMood, moods } from "../../data/moods";
 import useLocalStorage from "../../hooks/useLocalStorage";
@@ -204,21 +204,16 @@ export default function Journal() {
                   className="w-full bg-transparent outline-none placeholder:text-(--color-muted)"
                 />
               </label>
-              <div className="relative">
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value)}
-                  aria-label="الترتيب"
-                  className="appearance-none rounded-xl border border-(--color-border) bg-(--color-surface) py-2.5 ps-4 pe-10 outline-none focus-visible:border-(--color-primary)"
-                >
-                  <option value="newest">الأحدث أولًا</option>
-                  <option value="oldest">الأقدم أولًا</option>
-                </select>
-                <MdKeyboardArrowDown
-                  aria-hidden="true"
-                  className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-lg text-(--color-muted)"
-                />
-              </div>
+              <Dropdown
+                value={sort}
+                onChange={setSort}
+                label="الترتيب"
+                options={[
+                  { value: "newest", label: "الأحدث أولًا" },
+                  { value: "oldest", label: "الأقدم أولًا" },
+                ]}
+                buttonClassName="min-w-40 rounded-xl border border-(--color-border) bg-(--color-surface) py-2.5 ps-4 pe-3 outline-none"
+              />
             </div>
           )}
 

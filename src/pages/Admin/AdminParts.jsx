@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { LuChevronDown, LuEye, LuPencil, LuPlay, LuTrash2 } from "react-icons/lu";
+import { Children, useState } from "react";
+import { LuEye, LuPencil, LuPlay, LuTrash2 } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import Modal from "../../common/Modal/Modal";
+import Dropdown from "../../common/Dropdown/Dropdown";
 import { buttonClass, inputClass } from "./adminStyles";
 
 const tones = {
@@ -26,15 +27,11 @@ export function PageHeader({ title, subtitle, children }) {
   );
 }
 
-export function Select({ error, children, ...props }) {
-  return (
-    <div className="relative">
-      <select {...props} className={`${inputClass(error)} cursor-pointer appearance-none pe-10`}>
-        {children}
-      </select>
-      <LuChevronDown className="pointer-events-none absolute end-3.5 top-1/2 -translate-y-1/2 text-(--color-muted)" />
-    </div>
-  );
+// نفس شكل الـ <select> القديم (children = <option>) بس بقائمة بتصميم الموقع.
+// onChange بيستلم { target: { value, name } } عشان يفضل متوافق مع الاستخدام القديم.
+export function Select({ error, children, value, onChange, name, id, "aria-label": label }) {
+  const options = Children.toArray(children).map((c) => ({ value: String(c.props.value), label: c.props.children }));
+  return <Dropdown id={id} label={label} value={String(value ?? "")} options={options} onChange={(v) => onChange?.({ target: { value: v, name } })} buttonClassName={inputClass(error)} />;
 }
 
 export function RowActions({ editTo, onView, onRemove }) {
