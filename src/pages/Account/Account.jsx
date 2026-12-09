@@ -157,7 +157,7 @@ function AccountSettings({ user }) {
         <p className="mt-1.5 text-sm text-slate-500 sm:text-base">تحكم في بياناتك الشخصية، إعدادات الأمان، وخصوصية مساحتك في ميورا.</p>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-8">
         <aside className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs lg:col-span-4">
           <div className="flex items-center gap-4 border-b border-slate-100 pb-6">
             <div className="relative shrink-0">
@@ -277,7 +277,7 @@ function AccountSettings({ user }) {
                 <PasswordField id="pass-confirm" label="تأكيد كلمة المرور الجديدة" placeholder="أعد إدخال كلمة المرور الجديدة" minLength={8} value={passwords.confirm} onChange={setPassword("confirm")}>
                   {passError && <p role="alert" className="mt-2 text-xs font-semibold text-rose-600">كلمتا المرور غير متطابقتين، يرجى التأكد.</p>}
                 </PasswordField>
-                <div className="pt-3">
+                <div>
                   <button type="submit" className={primaryButton}>حفظ كلمة المرور الجديدة</button>
                 </div>
               </form>
