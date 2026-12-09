@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 import DataTable from "./DataTable";
 import { PageHeader } from "./AdminParts";
-import { buttonClass, cardClass } from "./adminStyles";
+import { cardClass } from "./adminStyles";
 import { resources } from "./resources";
 import { idOf, useActivity, useResource, useStats } from "./useResource";
 
@@ -30,11 +30,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title="نظرة عامة" subtitle="ملخص سريع لما يحدث في الموقع اليوم">
-        <Link to="/admin/articles/new" className={buttonClass.primary}>
-          + مقال جديد
-        </Link>
-      </PageHeader>
+      <PageHeader title="نظرة عامة" subtitle="ملخص سريع لما يحدث في الموقع اليوم" />
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {STATS.map((path) => {
