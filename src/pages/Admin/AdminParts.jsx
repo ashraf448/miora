@@ -3,7 +3,7 @@ import { LuEye, LuPencil, LuPlay, LuTrash2 } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import Modal from "../../common/Modal/Modal";
 import Dropdown from "../../common/Dropdown/Dropdown";
-import { buttonClass, inputClass } from "./adminStyles";
+import { buttonClass, cardClass, inputClass } from "./adminStyles";
 
 const tones = {
   green: "bg-(--color-accent-green) text-emerald-700",
@@ -78,6 +78,20 @@ export function Pager({ page, pages, total, size, onChange }) {
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+export function EmptyState({ icon: Icon, title, text }) {
+  return (
+    <div className={`${cardClass} grid place-items-center gap-3 px-6 py-14 text-center`}>
+      {Icon && (
+        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-(--color-primary-soft) text-2xl text-(--color-primary)">
+          <Icon aria-hidden="true" />
+        </span>
+      )}
+      <p className="text-base font-extrabold text-(--color-ink)">{title}</p>
+      {text && <p className="max-w-sm text-sm text-(--color-muted)">{text}</p>}
     </div>
   );
 }

@@ -8,7 +8,7 @@ import VideoGrid from "./VideoGrid";
 import SummaryCards from "./SummaryCards";
 import MuiRtlProvider from "../Auth/MuiRtlProvider";
 import { AuthDateInput } from "../Auth/AuthParts";
-import { ConfirmDelete, DetailModal, PageHeader, Pager, Select } from "./AdminParts";
+import { ConfirmDelete, DetailModal, EmptyState, PageHeader, Pager, Select } from "./AdminParts";
 import { buttonClass, cardClass, inputClass } from "./adminStyles";
 import { useResource } from "./useResource";
 
@@ -41,6 +41,7 @@ function Table({ config }) {
       (!range.from || dayOf(item) >= range.from) &&
       (!range.to || dayOf(item) <= range.to),
   );
+  const hasFilters = !!(term || range.from || range.to || Object.values(filters).some(Boolean));
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const current = Math.min(page, pages);
   const rows = filtered.slice((current - 1) * pageSize, current * pageSize);
@@ -125,6 +126,8 @@ function Table({ config }) {
 
       {isPending ? (
         <PageLoader compact />
+      ) : filtered.length === 0 ? (
+        <EmptyState icon={config.icon} title="لا توجد نتائج" text={hasFilters ? "جرّب تغيير كلمات البحث أو الفلاتر." : `لا توجد ${config.title} حتى الآن.`} />
       ) : (
         <>
           {isGrid ? (
