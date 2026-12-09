@@ -215,7 +215,9 @@ export default function Assessments() {
                       onClick={() => setParams({ tool: a.id })}
                       className="hover-lift flex h-full w-full flex-col rounded-(--radius-card) border border-(--color-border) bg-(--color-surface) p-6 text-start shadow-(--shadow-card)"
                     >
-                      <span className={`grid h-12 w-12 place-items-center rounded-xl text-2xl ${accentBg[a.accent]}`}>{a.emoji}</span>
+                      <span className={`grid h-12 w-12 place-items-center rounded-xl text-2xl ${accentBg[a.accent]} ${a.iconColor}`}>
+                        <a.icon aria-hidden="true" />
+                      </span>
                       <p className="mt-4 text-sm text-(--color-muted)">
                         أداة تأملية • {a.minutes} دقائق • {a.questions.length} أسئلة
                       </p>
