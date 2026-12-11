@@ -13,6 +13,7 @@ import heroBg from "../../assets/images/hero-bg.webp";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 // import ArticleCover from "../../common/ArticleCover";في حل افضل 
 import { Reveal, SectionHeading, Stagger, StaggerItem } from "../../common/Motion/Reveal";
+import { LightCover } from "./IntroCovers";
 import VideoFacade from "../../common/VideoFacade/VideoFacade";
 
 const INTRO_VIDEO_ID = "jYpVVBrNXmI";
@@ -111,7 +112,14 @@ const closeExplore = useCallback(() => {
           <p className="mt-3 text-[17px] leading-[1.8] text-(--color-muted)">اتعرّف على المساحة وإزاي تقدر تستفيد منها.</p>
         </Reveal>
         <Reveal className="mt-10">
-          <VideoFacade videoId={INTRO_VIDEO_ID} title="الفيديو التعريفي لميورا" badge="فيديو تعريفي" hint="اضغط للتشغيل" />
+          <VideoFacade
+            videoId={INTRO_VIDEO_ID}
+            title="الفيديو التعريفي لميورا"
+            badge="فيديو تعريفي"
+            hint="اضغط للتشغيل"
+            light
+            cover={<LightCover />}
+          />
         </Reveal>
       </section>
 
