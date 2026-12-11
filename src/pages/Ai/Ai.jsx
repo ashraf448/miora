@@ -49,7 +49,9 @@ function Message({ m }) {
       >
         {m.role === "assistant" ? (
           <div className="[overflow-wrap:anywhere] [&_p]:mb-3 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:ps-5 [&_ol]:ps-5 [&_li]:mb-2 [&_strong]:font-bold [&_h1]:font-bold [&_h2]:font-bold [&_h3]:font-bold [&_a]:underline">
-            <ReactMarkdown>{m.text}</ReactMarkdown>
+            <ReactMarkdown>
+              {m.text.replace(/\s*\[\d+(?:\s*[,،-]\s*\d+)*\]/g, "")}
+            </ReactMarkdown>
           </div>
         ) : (
           <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
@@ -57,7 +59,7 @@ function Message({ m }) {
           </p>
         )}
 
-        {m.sources?.length > 0 && !m.crisis && (
+        {false && m.sources?.length > 0 && !m.crisis && (
           <div className="mt-4 border-t border-(--color-border) pt-3">
             <h4 className="mb-2 text-sm font-bold">
               المصادر والمراجع
@@ -85,7 +87,6 @@ function Message({ m }) {
             </ul>
           </div>
         )}
-
         {m.tips?.length > 0 && (
           <ul className="mt-3 space-y-2 text-[15px] leading-7">
             {m.tips.map((t) => (
@@ -370,17 +371,15 @@ export default function Ai() {
                           </div>
                         ) : (
                           <div
-                            className={`flex items-center gap-0.5 rounded-lg transition ${
-                              c.id === activeId ? "bg-white/20" : "hover:bg-white/10"
-                            }`}
+                            className={`flex items-center gap-0.5 rounded-lg transition ${c.id === activeId ? "bg-white/20" : "hover:bg-white/10"
+                              }`}
                           >
                             <button
                               type="button"
                               onClick={() => openChat(c)}
                               aria-current={c.id === activeId ? "true" : undefined}
-                              className={`flex min-w-0 flex-1 items-center gap-1.5 px-3 py-2 text-start text-sm ${
-                                c.id === activeId ? "font-medium" : "text-white/80"
-                              }`}
+                              className={`flex min-w-0 flex-1 items-center gap-1.5 px-3 py-2 text-start text-sm ${c.id === activeId ? "font-medium" : "text-white/80"
+                                }`}
                             >
                               {c.pinned && <LuPin aria-label="مثبّتة" className="shrink-0 text-xs" />}
                               <span className="truncate">{c.title || "محادثة جديدة"}</span>
