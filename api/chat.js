@@ -1,5 +1,5 @@
 /* global process */
-const DAILY_LIMIT = 20;
+const DAILY_LIMIT = 100;
 // shortcut: counts live in memory per serverless instance, so the limit is approximate and resets on cold starts; upgrade to Vercel KV/Upstash for a hard limit.
 const usage = new Map();
 
