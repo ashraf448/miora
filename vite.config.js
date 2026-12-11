@@ -20,11 +20,11 @@ export default defineConfig(({ mode }) => {
         },
 
         "/ai-api": {
-          target: "http://127.0.0.1:8000",
+          target: "https://therapisto-ai.vercel.app",
           changeOrigin: true,
 
           headers: {
-            Authorization: `Bearer ${env.API_TOKEN.trim()}`,
+            Authorization: `Bearer ${(env.API_TOKEN || "").trim()}`,
           },
 
           rewrite: (path) => path.replace(/^\/ai-api/, ""),
