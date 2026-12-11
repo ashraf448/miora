@@ -17,15 +17,10 @@ import Modal from "../../common/Modal/Modal";
 import Dropdown from "../../common/Dropdown/Dropdown";
 import { Reveal } from "../../common/Motion/Reveal";
 import { getMood, moods } from "../../data/moods";
-import useLocalStorage from "../../hooks/useLocalStorage";
+import useNotes from "../../zustand/useNotes";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 
-const STORAGE_KEY = "miora-journal-notes";
 const MAX_CONTENT = 5000;
-
-// crypto.randomUUID مش متاح في السياقات غير الآمنة (http) — نوفّر بديل
-const makeId = () =>
-  globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 function MoodIcon({ mood, className }) {
   const Icon = mood.icon;
@@ -40,7 +35,8 @@ const formatDate = (date) =>
 export default function Journal() {
   useDocumentTitle("مذكراتي");
 
-  const [notes, setNotes] = useLocalStorage(STORAGE_KEY, []);
+  const { notes, hasLoaded, loadFailed, isLoading, isSaving, fetchNotes, ensureBody, addNote, updateNote, deleteNote, migrateLocalNotes } =
+    useNotes();
   const [params, setParams] = useSearchParams();
   const titleRef = useRef(null);
 
@@ -51,10 +47,10 @@ export default function Journal() {
   const [form, setForm] = useState(() =>
     initialMood ? { ...emptyForm, mood: initialMood, title: `أشعر بـ${getMood(initialMood).label} اليوم` } : emptyForm
   );
-  const [selectedId, setSelectedId] = useState(() => {
-    const noteId = params.get("note");
-    return notes.some((note) => note.id === noteId) ? noteId : null;
-  });
+  // ?note=<id> from another page: undefined means "use the id from the URL", null means closed
+  const [urlNoteId] = useState(() => params.get("note"));
+  const [pickedId, setSelectedId] = useState(undefined);
+  const selectedId = pickedId === undefined ? urlNoteId : pickedId;
   const [deleteId, setDeleteId] = useState(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("newest");
@@ -66,6 +62,11 @@ export default function Journal() {
   const selectedNote = notes.find((n) => n.id === selectedId) ?? null;
   const noteToDelete = notes.find((n) => n.id === deleteId) ?? null;
 
+  // load from the backend, then move any notes saved in this browser before the backend existed
+  useEffect(() => {
+    fetchNotes().then(migrateLocalNotes);
+  }, [fetchNotes, migrateLocalNotes]);
+
   const openNew = useCallback((mood = "") => {
     const m = getMood(mood);
     setForm({ ...emptyForm, mood, title: m ? `أشعر بـ${m.label} اليوم` : "" });
@@ -76,12 +77,17 @@ export default function Journal() {
 
   // نتعامل مع الـ query (جاية من الرئيسية أو صفحة الحساب) وننضّفها بعد ما استخدمناها:
   // ?new=1 يفتح نموذج ملاحظة جديدة، ?note=<id> يفتح ملاحظة موجودة
+  // ?note=<id> needs the notes loaded first, otherwise the param would be cleared before they arrive
   useEffect(() => {
+    const noteId = params.get("note");
+    if (noteId && !hasLoaded) return;
     if (params.has("mood") || params.has("new") || params.has("note")) setParams({}, { replace: true });
-  }, [params, setParams]);
+  }, [params, setParams, notes, hasLoaded]);
 
-  const openEdit = (note) => {
-    setForm({ title: note.title, content: note.content, mood: note.mood ?? "" });
+  const openEdit = async (note) => {
+    if (!(await ensureBody(note.id))) return toast.error("تعذّر تحميل نص الملاحظة.");
+    const full = useNotes.getState().notes.find((n) => n.id === note.id) ?? note;
+    setForm({ title: full.title, content: full.content ?? "", mood: full.mood ?? "" });
     setEditingId(note.id);
     setSelectedId(null);
     setFormOpen(true);
@@ -89,36 +95,34 @@ export default function Journal() {
 
   const closeForm = useCallback(() => setFormOpen(false), []);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const title = form.title.trim();
     const content = form.content.trim();
-    if (!title || !content) return;
-    const now = new Date().toISOString();
+    if (!title || !content || isSaving) return;
 
-    if (editingId) {
-      setNotes((prev) =>
-        prev.map((n) => (n.id === editingId ? { ...n, title, content, mood: form.mood, updatedAt: now } : n))
-      );
-      toast.success("تم حفظ التعديلات");
-    } else {
-      setNotes((prev) => [{ id: makeId(), title, content, mood: form.mood, createdAt: now, updatedAt: now }, ...prev]);
-      toast.success("تم حفظ الملاحظة");
-    }
+    const payload = { title, content, mood: form.mood };
+    const ok = editingId ? await updateNote(editingId, payload) : await addNote(payload);
+    if (!ok) return;
+
+    toast.success(editingId ? "تم حفظ التعديلات" : "تم حفظ الملاحظة");
     setFormOpen(false);
     setEditingId(null);
   };
 
-  const confirmDelete = () => {
-    setNotes((prev) => prev.filter((n) => n.id !== deleteId));
+  const confirmDelete = async () => {
+    if (!(await deleteNote(deleteId))) return;
     setDeleteId(null);
     setSelectedId(null);
     toast.success("تم حذف الملاحظة");
   };
 
-  const exportNotes = () => {
-    const text = notes
-      .map((n) => `${n.title}\n${formatDate(n.createdAt)}${n.mood ? ` — ${getMood(n.mood)?.label}` : ""}\n\n${n.content}`)
+  const exportNotes = async () => {
+    await Promise.all(notes.map((n) => ensureBody(n.id)));
+    const text = useNotes
+      .getState()
+      .notes
+      .map((n) => `${n.title}\n${formatDate(n.createdAt)}${n.mood ? ` — ${getMood(n.mood)?.label}` : ""}\n\n${n.content ?? ""}`)
       .join("\n\n──────────\n\n");
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: "miora-journal.txt" });
@@ -128,7 +132,7 @@ export default function Journal() {
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q ? notes.filter((n) => `${n.title} ${n.content}`.toLowerCase().includes(q)) : notes;
+    const list = q ? notes.filter((n) => `${n.title} ${n.content ?? ""}`.toLowerCase().includes(q)) : notes;
     return [...list].sort((a, b) =>
       sort === "newest"
         ? new Date(b.updatedAt) - new Date(a.updatedAt)
@@ -136,7 +140,12 @@ export default function Journal() {
     );
   }, [notes, query, sort]);
 
-  const canSave = form.title.trim() && form.content.trim();
+  const canSave = form.title.trim() && form.content.trim() && !isSaving;
+
+  // the reader needs the body, which the list endpoint does not return
+  useEffect(() => {
+    if (selectedId) ensureBody(selectedId);
+  }, [selectedId, ensureBody]);
 
   return (
     <main>
@@ -159,10 +168,10 @@ export default function Journal() {
             خصوصيتك بوضوح
           </h2>
           <p className="mt-3 text-lg leading-8 text-(--color-muted)">
-            تُحفظ ملاحظاتك محليًا في متصفحك فقط. لا توجد مزامنة سحابية أو حساب محمي في هذه المرحلة.
+            ملاحظاتك محفوظة في حسابك ومشفّرة، ولا يراها غيرك. ويمكنك فتحها من أي جهاز بعد تسجيل الدخول.
           </p>
           <div className="mt-auto pt-8 text-sm leading-6 text-(--color-muted)">
-            تذكّر: حذف بيانات المتصفح أو استخدام جهاز آخر قد يؤدي إلى فقدان ملاحظاتك. يمكنك تصدير نسخة احتياطية في أي وقت.
+            ملاحظة: حالة المزاج المرتبطة بكل ملاحظة تُحفظ في هذا المتصفح فقط. يمكنك تصدير نسخة احتياطية في أي وقت.
           </div>
         </Reveal>
 
@@ -222,7 +231,22 @@ export default function Journal() {
             </div>
           )}
 
-          {visible.length > 0 ? (
+          {isLoading && !hasLoaded ? (
+            <div className="mt-7 rounded-(--radius-card) border border-(--color-border) bg-(--color-surface) px-6 py-16 text-center text-(--color-muted)">
+              جارٍ التحميل...
+            </div>
+          ) : loadFailed && !hasLoaded ? (
+            <div className="mt-7 flex flex-col items-center rounded-(--radius-card) border border-(--color-border) bg-(--color-surface) px-6 py-16 text-center">
+              <p className="text-lg text-(--color-muted)">تعذّر تحميل ملاحظاتك.</p>
+              <button
+                type="button"
+                onClick={fetchNotes}
+                className="mt-6 rounded-xl bg-(--color-primary) px-6 py-3 text-lg font-medium text-white shadow-(--shadow-lift) transition hover:bg-(--color-primary-dark)"
+              >
+                إعادة المحاولة
+              </button>
+            </div>
+          ) : visible.length > 0 ? (
             <motion.div layout className="mt-7 grid gap-4 sm:grid-cols-2">
               <AnimatePresence mode="popLayout">
                 {visible.map((note) => {
@@ -252,7 +276,7 @@ export default function Journal() {
                       </div>
 
                       <p className="mt-4 line-clamp-3 min-h-20 whitespace-pre-wrap text-base leading-7 text-(--color-muted)">
-                        {note.content}
+                        {note.content ?? "..."}
                       </p>
 
                       <div className="mt-5 flex items-center justify-between border-t border-(--color-border) pt-4">
@@ -410,7 +434,7 @@ export default function Journal() {
                 </>
               )}
             </p>
-            <div className="whitespace-pre-wrap wrap-break-word text-lg leading-9 text-(--color-muted)">{selectedNote.content}</div>
+            <div className="whitespace-pre-wrap wrap-break-word text-lg leading-9 text-(--color-muted)">{selectedNote.content ?? "جارٍ تحميل النص..."}</div>
             <div className="mt-8 flex flex-wrap gap-3 border-t border-(--color-border) pt-6">
               <button
                 type="button"
