@@ -179,6 +179,14 @@ export default function Ai() {
         signal: controller.signal,
       });
 
+      if (response.status === 429) {
+        setMessages((prev) => [
+          ...prev,
+          { id: makeId(), role: "assistant", text: "وصلت للحد اليومي من الرسائل. جرّب مرة تانية بكرة." },
+        ]);
+        return;
+      }
+
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
