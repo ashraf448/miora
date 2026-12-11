@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import toast from "react-hot-toast";
-import { api } from "./useAuth"; // adjust the path to your auth store
+import { api } from "./AuthSlice"; // adjust the path to your auth store
 
 const PAGE_SIZE = 50; // backend caps limit at 50
 
