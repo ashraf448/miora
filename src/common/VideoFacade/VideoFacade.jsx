@@ -17,7 +17,7 @@ export default function VideoFacade({ videoId, title, badge, hint, autoPlay = fa
           title={title}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
-          className="h-full w-full"
+          className="h-full w-full border-0"
         />
       </div>
     );
