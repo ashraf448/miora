@@ -4,15 +4,10 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const demoPassword = process.env.DEMO_PASSWORD;
   const token = process.env.API_TOKEN;
 
-  if (!token || !demoPassword) {
+  if (!token) {
     return res.status(503).json({ error: "Server not configured" });
-  }
-
-  if (req.headers["x-demo-password"] !== demoPassword) {
-    return res.status(401).json({ error: "Unauthorized" });
   }
 
   const { question, session_id } = req.body || {};
