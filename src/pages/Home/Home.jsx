@@ -8,7 +8,7 @@ import { FaRegHeart } from "react-icons/fa";
 import { MdOutlineDarkMode } from "react-icons/md";
 import { LuLeaf } from "react-icons/lu";
 
-import heroBg from "../../assets/images/hero-bg.webp";
+const heroBg = "/images/hero-bg.webp";
 // import { articles } from "../../data/articles";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 // import ArticleCover from "../../common/ArticleCover";في حل افضل 
