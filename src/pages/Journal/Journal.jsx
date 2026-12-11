@@ -1,24 +1,31 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast";
-import { MdOutlineChat, MdOutlineDelete, MdOutlineEdit, MdSave, MdOutlineFileDownload } from "react-icons/md";
+import {
+  MdOutlineChat,
+  MdOutlineDelete,
+  MdOutlineEdit,
+  MdSave,
+  MdOutlineFileDownload,
+} from "react-icons/md";
 import { BiCheckShield } from "react-icons/bi";
 import { TbPencilMinus } from "react-icons/tb";
 import { IoSearch } from "react-icons/io5";
 
 import Modal from "../../common/Modal/Modal";
-import PageSkeleton from "../../common/Skeleton/PageSkeleton";
+import Dropdown from "../../common/Dropdown/Dropdown";
 import { Reveal } from "../../common/Motion/Reveal";
 import { getMood, moods } from "../../data/moods";
-import useDocumentTitle from "../../hooks/useDocumentTitle";
-import useAuth from "../../zustand/AuthSlice"; // adjust the path to your stores
 import useNotes from "../../zustand/useNotes";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 const MAX_CONTENT = 5000;
 
-// crypto.randomUUID is not available in insecure contexts (http), so no longer needed:
-// ids now come from the backend (MongoDB _id).
+function MoodIcon({ mood, className }) {
+  const Icon = mood.icon;
+  return <Icon aria-hidden="true" className={className} />;
+}
 
 const emptyForm = { title: "", content: "", mood: "" };
 
@@ -28,40 +35,37 @@ const formatDate = (date) =>
 export default function Journal() {
   useDocumentTitle("مذكراتي");
 
-  const { currentUser, isPendingCurrentUser } = useAuth();
-  const {
-    notes,
-    hasLoaded,
-    loadFailed,
-    isSaving,
-    fetchNotes,
-    addNote,
-    updateNote,
-    deleteNote,
-    reset,
-  } = useNotes();
+  const { notes, hasLoaded, loadFailed, isLoading, isSaving, fetchNotes, ensureBody, addNote, updateNote, deleteNote, migrateLocalNotes } =
+    useNotes();
   const [params, setParams] = useSearchParams();
+  const titleRef = useRef(null);
 
-  // Coming from the home page after logging a mood: /journal?mood=calm
+  // جاي من الصفحة الرئيسية بعد تسجيل الشعور: /journal?mood=calm
   const [initialMood] = useState(() => (getMood(params.get("mood")) ? params.get("mood") : ""));
-  const [formOpen, setFormOpen] = useState(Boolean(initialMood));
+  const [formOpen, setFormOpen] = useState(Boolean(initialMood) || params.get("new") === "1");
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(() =>
     initialMood ? { ...emptyForm, mood: initialMood, title: `أشعر بـ${getMood(initialMood).label} اليوم` } : emptyForm
   );
-  const [selectedId, setSelectedId] = useState(null);
+  // ?note=<id> from another page: undefined means "use the id from the URL", null means closed
+  const [urlNoteId] = useState(() => params.get("note"));
+  const [pickedId, setSelectedId] = useState(undefined);
+  const selectedId = pickedId === undefined ? urlNoteId : pickedId;
   const [deleteId, setDeleteId] = useState(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("newest");
 
+  useEffect(() => {
+    if (formOpen) titleRef.current?.focus();
+  }, [formOpen]);
+
   const selectedNote = notes.find((n) => n.id === selectedId) ?? null;
   const noteToDelete = notes.find((n) => n.id === deleteId) ?? null;
 
-  // Load notes when the user is logged in, clear them from memory on logout
+  // load from the backend, then move any notes saved in this browser before the backend existed
   useEffect(() => {
-    if (currentUser) fetchNotes();
-    else reset();
-  }, [currentUser, fetchNotes, reset]);
+    fetchNotes().then(migrateLocalNotes);
+  }, [fetchNotes, migrateLocalNotes]);
 
   const openNew = useCallback((mood = "") => {
     const m = getMood(mood);
@@ -71,26 +75,25 @@ export default function Journal() {
     setFormOpen(true);
   }, []);
 
-  // Handle query params (from home or account page) and clean them after use:
-  // ?new=1 opens the new note form, ?note=<id> opens an existing note.
-  // We wait for notes to load, otherwise ?note=<id> would be cleared before notes arrive.
+  // نتعامل مع الـ query (جاية من الرئيسية أو صفحة الحساب) وننضّفها بعد ما استخدمناها:
+  // ?new=1 يفتح نموذج ملاحظة جديدة، ?note=<id> يفتح ملاحظة موجودة
+  // ?note=<id> needs the notes loaded first, otherwise the param would be cleared before they arrive
   useEffect(() => {
-    if (!currentUser) return;
     const noteId = params.get("note");
     if (noteId && !hasLoaded) return;
-    if (params.get("new") === "1") openNew();
-    if (noteId && notes.some((n) => n.id === noteId)) setSelectedId(noteId);
     if (params.has("mood") || params.has("new") || params.has("note")) setParams({}, { replace: true });
-  }, [currentUser, params, setParams, openNew, notes, hasLoaded]);
+  }, [params, setParams, notes, hasLoaded]);
 
-  const openEdit = (note) => {
-    setForm({ title: note.title, content: note.body, mood: note.mood ?? "" });
+  const openEdit = async (note) => {
+    if (!(await ensureBody(note.id))) return toast.error("تعذّر تحميل نص الملاحظة.");
+    const full = useNotes.getState().notes.find((n) => n.id === note.id) ?? note;
+    setForm({ title: full.title, content: full.content ?? "", mood: full.mood ?? "" });
     setEditingId(note.id);
     setSelectedId(null);
     setFormOpen(true);
   };
 
-  const closeForm = () => setFormOpen(false);
+  const closeForm = useCallback(() => setFormOpen(false), []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -114,9 +117,12 @@ export default function Journal() {
     toast.success("تم حذف الملاحظة");
   };
 
-  const exportNotes = () => {
-    const text = notes
-      .map((n) => `${n.title}\n${formatDate(n.createdAt)}${n.mood ? ` — ${getMood(n.mood)?.label}` : ""}\n\n${n.body}`)
+  const exportNotes = async () => {
+    await Promise.all(notes.map((n) => ensureBody(n.id)));
+    const text = useNotes
+      .getState()
+      .notes
+      .map((n) => `${n.title}\n${formatDate(n.createdAt)}${n.mood ? ` — ${getMood(n.mood)?.label}` : ""}\n\n${n.content ?? ""}`)
       .join("\n\n──────────\n\n");
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: "miora-journal.txt" });
@@ -126,7 +132,7 @@ export default function Journal() {
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q ? notes.filter((n) => `${n.title} ${n.body}`.toLowerCase().includes(q)) : notes;
+    const list = q ? notes.filter((n) => `${n.title} ${n.content ?? ""}`.toLowerCase().includes(q)) : notes;
     return [...list].sort((a, b) =>
       sort === "newest"
         ? new Date(b.updatedAt) - new Date(a.updatedAt)
@@ -134,27 +140,12 @@ export default function Journal() {
     );
   }, [notes, query, sort]);
 
-  const canSave = form.title.trim() && form.content.trim();
-  const isLoadingNotes = !hasLoaded && !loadFailed;
+  const canSave = form.title.trim() && form.content.trim() && !isSaving;
 
-  // Gate: all hooks are above, so early returns are safe here
-  if (isPendingCurrentUser) return <PageSkeleton />;
-
-  if (!currentUser)
-    return (
-      <main className="px-6 py-24 text-center">
-        <h1 className="text-4xl font-bold">مذكراتي</h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg leading-8 text-(--color-muted)">
-          سجّل دخولك عشان تكتب ملاحظاتك وتتحفظ على حسابك بشكل مشفّر.
-        </p>
-        <Link
-          to="/login"
-          className="mt-8 inline-block rounded-xl bg-(--color-primary) px-6 py-3 text-lg font-medium text-white"
-        >
-          تسجيل الدخول
-        </Link>
-      </main>
-    );
+  // the reader needs the body, which the list endpoint does not return
+  useEffect(() => {
+    if (selectedId) ensureBody(selectedId);
+  }, [selectedId, ensureBody]);
 
   return (
     <main>
@@ -170,28 +161,26 @@ export default function Journal() {
       </section>
 
       <section className="mx-auto grid w-full container gap-8 px-6 pb-24 lg:grid-cols-3">
-        {/* Privacy */}
+        {/* الخصوصية */}
         <Reveal as="aside" className="flex min-h-70 flex-col rounded-(--radius-card) bg-(--color-accent-blue) p-6 lg:mt-24">
           <h2 className="flex items-center gap-2 text-xl font-bold text-(--color-primary)">
             <BiCheckShield />
             خصوصيتك بوضوح
           </h2>
           <p className="mt-3 text-lg leading-8 text-(--color-muted)">
-            تُحفظ ملاحظاتك مشفّرة على حسابك، وتُحذف تلقائيًا بعد سنة من آخر تعديل.
+            ملاحظاتك محفوظة في حسابك ومشفّرة، ولا يراها غيرك. ويمكنك فتحها من أي جهاز بعد تسجيل الدخول.
           </p>
           <div className="mt-auto pt-8 text-sm leading-6 text-(--color-muted)">
-            احتفظ بنسخة احتياطية من ملاحظاتك عبر زر التصدير في أي وقت.
+            ملاحظة: حالة المزاج المرتبطة بكل ملاحظة تُحفظ في هذا المتصفح فقط. يمكنك تصدير نسخة احتياطية في أي وقت.
           </div>
         </Reveal>
 
-        {/* Notes */}
+        {/* الملاحظات */}
         <div className="lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="text-3xl font-bold md:text-4xl">ملاحظاتك</h2>
-              <p className="mt-1 text-base text-(--color-muted)">
-                {hasLoaded ? `لديك ${notes.length} ملاحظة محفوظة` : "—"}
-              </p>
+              <p className="mt-1 text-base text-(--color-muted)">لديك {notes.length} ملاحظة محفوظة</p>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -218,7 +207,7 @@ export default function Journal() {
 
           {notes.length > 1 && (
             <div className="mt-6 flex flex-wrap gap-3">
-              <label className="flex min-w-52 flex-1 items-center gap-2 rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-2.5 focus-within:border-(--color-primary)">
+              <label className="flex min-w-52 flex-1 items-center gap-2 rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-2.5">
                 <span className="sr-only">بحث في الملاحظات</span>
                 <IoSearch className="text-(--color-muted)" />
                 <input
@@ -229,19 +218,20 @@ export default function Journal() {
                   className="w-full bg-transparent outline-none placeholder:text-(--color-muted)"
                 />
               </label>
-              <select
+              <Dropdown
                 value={sort}
-                onChange={(e) => setSort(e.target.value)}
-                aria-label="الترتيب"
-                className="rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-2.5 outline-none focus:border-(--color-primary)"
-              >
-                <option value="newest">الأحدث أولًا</option>
-                <option value="oldest">الأقدم أولًا</option>
-              </select>
+                onChange={setSort}
+                label="الترتيب"
+                options={[
+                  { value: "newest", label: "الأحدث أولًا" },
+                  { value: "oldest", label: "الأقدم أولًا" },
+                ]}
+                buttonClassName="min-w-40 rounded-xl border border-(--color-border) bg-(--color-surface) py-2.5 ps-4 pe-3 outline-none"
+              />
             </div>
           )}
 
-          {isLoadingNotes ? (
+          {isLoading && !hasLoaded ? (
             <div className="mt-7 rounded-(--radius-card) border border-(--color-border) bg-(--color-surface) px-6 py-16 text-center text-(--color-muted)">
               جارٍ التحميل...
             </div>
@@ -281,12 +271,12 @@ export default function Journal() {
                           title={mood?.label}
                           className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-(--color-primary-soft) text-xl text-(--color-primary)"
                         >
-                          {mood ? mood.emoji : <MdOutlineChat />}
+                          {mood ? <MoodIcon mood={mood} /> : <MdOutlineChat />}
                         </span>
                       </div>
 
                       <p className="mt-4 line-clamp-3 min-h-20 whitespace-pre-wrap text-base leading-7 text-(--color-muted)">
-                        {note.body}
+                        {note.content ?? "..."}
                       </p>
 
                       <div className="mt-5 flex items-center justify-between border-t border-(--color-border) pt-4">
@@ -353,7 +343,7 @@ export default function Journal() {
         </div>
       </section>
 
-      {/* Add / edit */}
+      {/* إضافة / تعديل */}
       <Modal open={formOpen} onClose={closeForm} title={editingId ? "تعديل الملاحظة" : "ملاحظة جديدة"} labelledBy="note-form-title">
         <form onSubmit={handleSubmit}>
           <label htmlFor="note-title" className="mb-2 block font-bold">
@@ -361,13 +351,14 @@ export default function Journal() {
           </label>
           <input
             id="note-title"
+            ref={titleRef}
             type="text"
             value={form.title}
             onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
             placeholder="اكتب عنوانًا لملاحظتك..."
             maxLength={100}
             required
-            className="mb-5 w-full rounded-xl border border-(--color-border) bg-transparent px-4 py-3 outline-none transition focus:border-(--color-primary)"
+            className="mb-5 w-full rounded-xl border border-(--color-border) bg-transparent px-4 py-3 outline-none transition focus-visible:border-(--color-primary)"
           />
 
           <fieldset className="mb-5">
@@ -381,13 +372,13 @@ export default function Journal() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setForm((f) => ({ ...f, mood: active ? "" : m.id }))}
-                    className={`rounded-full border px-3 py-1.5 text-sm transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${
                       active
                         ? "border-(--color-primary) bg-(--color-primary-soft) font-bold text-(--color-primary)"
                         : "border-(--color-border) hover:border-(--color-primary)"
                     }`}
                   >
-                    {m.emoji} {m.label}
+                    <MoodIcon mood={m} className="text-base" /> {m.label}
                   </button>
                 );
               })}
@@ -405,7 +396,7 @@ export default function Journal() {
             rows={8}
             maxLength={MAX_CONTENT}
             required
-            className="w-full resize-y rounded-xl border border-(--color-border) bg-transparent px-4 py-3 leading-8 outline-none transition focus:border-(--color-primary)"
+            className="w-full resize-y rounded-xl border border-(--color-border) bg-transparent px-4 py-3 leading-8 outline-none transition focus-visible:border-(--color-primary)"
           />
           <p className="mt-1 text-end text-xs text-(--color-muted)" aria-live="polite">
             {form.content.length} / {MAX_CONTENT}
@@ -414,7 +405,7 @@ export default function Journal() {
           <div className="mt-5 flex flex-wrap gap-3">
             <button
               type="submit"
-              disabled={!canSave || isSaving}
+              disabled={!canSave}
               className="inline-flex items-center gap-2 rounded-xl bg-(--color-primary) px-6 py-3 font-bold text-white transition hover:bg-(--color-primary-dark) disabled:pointer-events-none disabled:opacity-40"
             >
               <MdSave className="text-xl" />
@@ -431,15 +422,19 @@ export default function Journal() {
         </form>
       </Modal>
 
-      {/* Read */}
+      {/* قراءة */}
       <Modal open={!!selectedNote} onClose={() => setSelectedId(null)} title={selectedNote?.title ?? ""} labelledBy="note-read-title">
         {selectedNote && (
           <>
-            <p className="-mt-3 mb-5 text-sm text-(--color-muted)">
+            <p className="-mt-3 mb-5 flex items-center gap-1.5 text-sm text-(--color-muted)">
               {formatDate(selectedNote.updatedAt)}
-              {getMood(selectedNote.mood) && ` · ${getMood(selectedNote.mood).emoji} ${getMood(selectedNote.mood).label}`}
+              {getMood(selectedNote.mood) && (
+                <>
+                  · <MoodIcon mood={getMood(selectedNote.mood)} /> {getMood(selectedNote.mood).label}
+                </>
+              )}
             </p>
-            <div className="whitespace-pre-wrap wrap-break-word text-lg leading-9 text-(--color-muted)">{selectedNote.body}</div>
+            <div className="whitespace-pre-wrap wrap-break-word text-lg leading-9 text-(--color-muted)">{selectedNote.content ?? "جارٍ تحميل النص..."}</div>
             <div className="mt-8 flex flex-wrap gap-3 border-t border-(--color-border) pt-6">
               <button
                 type="button"
@@ -465,7 +460,7 @@ export default function Journal() {
         )}
       </Modal>
 
-      {/* Delete confirmation */}
+      {/* تأكيد الحذف */}
       <Modal open={!!noteToDelete} onClose={() => setDeleteId(null)} title="حذف الملاحظة؟" maxWidth="max-w-md" labelledBy="note-delete-title">
         <p className="leading-8 text-(--color-muted)">
           هتتحذف «{noteToDelete?.title}» نهائيًا ومش هتقدر ترجّعها.
