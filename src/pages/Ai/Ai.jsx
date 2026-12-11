@@ -1,13 +1,17 @@
 
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { LuLeaf } from "react-icons/lu";
+import { LuLeaf, LuPin, LuPinOff, LuPencil, LuTrash2, LuCheck, LuX } from "react-icons/lu";
 import { FaArrowLeftLong, FaPhone } from "react-icons/fa6";
 import { starterQuestions } from "../../data/assistant";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
+import useLocalStorage from "../../hooks/useLocalStorage";
+
+// the chat title is the first 3 words of the first user message
+const titleOf = (list) => (list.find((m) => m.role === "user")?.text ?? "").trim().split(/\s+/).slice(0, 3).join(" ");
 
 const makeId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -124,11 +128,27 @@ export default function Ai() {
   useDocumentTitle("المساعد الذكي");
 
   const [message, setMessage] = useState("");
-  const [messages, setMessages] = useState([]);
+  // conversations live in this browser so the user can come back to them
+  const [chats, setChats] = useLocalStorage("miora-ai-chats", []);
+  const [activeId, setActiveId] = useLocalStorage("miora-ai-active", null);
   const [typing, setTyping] = useState(false);
   const scrollRef = useRef(null);
   const requestRef = useRef(null);
-  const sessionRef = useRef(null);
+  const activeRef = useRef(activeId);
+  const active = chats.find((c) => c.id === activeId);
+  const messages = useMemo(() => active?.messages ?? [], [active]);
+  const sessionRef = useRef(active?.session ?? null);
+
+  const updateActive = (fn) => setChats((prev) => prev.map((c) => (c.id === activeRef.current ? fn(c) : c)));
+  const setMessages = (next) =>
+    updateActive((c) => {
+      const list = typeof next === "function" ? next(c.messages) : next;
+      return { ...c, messages: list, title: c.title || titleOf(list), updatedAt: Date.now() };
+    });
+  const setSession = (id) => {
+    sessionRef.current = id;
+    updateActive((c) => ({ ...c, session: id }));
+  };
   const textareaRef = useRef(null);
 
   // تمرير تلقائي لآخر رسالة
@@ -148,8 +168,14 @@ export default function Ai() {
 
     if (!text || typing || requestRef.current) return;
 
+    if (!activeRef.current) {
+      const id = makeId();
+      activeRef.current = id;
+      setActiveId(id);
+      setChats((prev) => [{ id, title: "", session: null, messages: [], updatedAt: Date.now() }, ...prev]);
+    }
     if (!sessionRef.current) {
-      sessionRef.current = crypto.randomUUID();
+      setSession(crypto.randomUUID());
     }
 
     const controller = new AbortController();
@@ -195,7 +221,7 @@ export default function Ai() {
 
       if (requestRef.current !== controller) return;
 
-      sessionRef.current = data.session_id;
+      setSession(data.session_id);
 
       setMessages((prev) => [
         ...prev,
@@ -238,17 +264,40 @@ export default function Ai() {
     send(message);
   };
 
-  const reset = () => {
+  const openChat = (chat) => {
     requestRef.current?.abort();
     requestRef.current = null;
 
-    sessionRef.current = null;
+    activeRef.current = chat?.id ?? null;
+    setActiveId(chat?.id ?? null);
+    sessionRef.current = chat?.session ?? null;
 
-    setMessages([]);
     setMessage("");
     setTyping(false);
-
     textareaRef.current?.focus();
+  };
+
+  const reset = () => openChat(null);
+
+  const [renamingId, setRenamingId] = useState(null);
+  const [renameValue, setRenameValue] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
+
+  const patchChat = (id, changes) => setChats((prev) => prev.map((c) => (c.id === id ? { ...c, ...changes } : c)));
+  const startRename = (c) => {
+    setDeletingId(null);
+    setRenamingId(c.id);
+    setRenameValue(c.title);
+  };
+  const saveRename = () => {
+    const title = renameValue.trim().slice(0, 40);
+    if (title) patchChat(renamingId, { title });
+    setRenamingId(null);
+  };
+  const removeChat = (id) => {
+    if (id === activeRef.current) openChat(null);
+    setChats((prev) => prev.filter((c) => c.id !== id));
+    setDeletingId(null);
   };
 
   const started = messages.length > 0;
@@ -273,6 +322,103 @@ export default function Ai() {
           >
             محادثة جديدة
           </button>
+
+          {chats.length > 0 && (
+            <nav aria-label="المحادثات السابقة" className="mt-5">
+              <h2 className="mb-2 text-sm font-medium text-white/60">محادثاتك السابقة</h2>
+              <ul className="max-h-56 space-y-1 overflow-y-auto">
+                {[...chats]
+                  .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.updatedAt - a.updatedAt)
+                  .map((c) => {
+                    const iconBtn =
+                      "grid h-7 w-7 shrink-0 place-items-center rounded-md text-white/80 transition hover:bg-white/20";
+                    return (
+                      <li key={c.id} className="group">
+                        {renamingId === c.id ? (
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              saveRename();
+                            }}
+                            className="flex items-center gap-1"
+                          >
+                            <input
+                              autoFocus
+                              value={renameValue}
+                              maxLength={40}
+                              onChange={(e) => setRenameValue(e.target.value)}
+                              onKeyDown={(e) => e.key === "Escape" && setRenamingId(null)}
+                              aria-label="اسم المحادثة"
+                              className="min-w-0 flex-1 rounded-lg bg-white/15 px-3 py-1.5 text-sm text-white outline-none focus:bg-white/25"
+                            />
+                            <button type="submit" aria-label="حفظ الاسم" className={iconBtn}>
+                              <LuCheck />
+                            </button>
+                            <button type="button" aria-label="إلغاء" onClick={() => setRenamingId(null)} className={iconBtn}>
+                              <LuX />
+                            </button>
+                          </form>
+                        ) : deletingId === c.id ? (
+                          <div className="flex items-center gap-1 rounded-lg bg-red-500/20 px-3 py-1.5 text-sm">
+                            <span className="flex-1">حذف المحادثة؟</span>
+                            <button type="button" aria-label="تأكيد الحذف" onClick={() => removeChat(c.id)} className={iconBtn}>
+                              <LuCheck />
+                            </button>
+                            <button type="button" aria-label="إلغاء" onClick={() => setDeletingId(null)} className={iconBtn}>
+                              <LuX />
+                            </button>
+                          </div>
+                        ) : (
+                          <div
+                            className={`flex items-center gap-0.5 rounded-lg transition ${
+                              c.id === activeId ? "bg-white/20" : "hover:bg-white/10"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => openChat(c)}
+                              aria-current={c.id === activeId ? "true" : undefined}
+                              className={`flex min-w-0 flex-1 items-center gap-1.5 px-3 py-2 text-start text-sm ${
+                                c.id === activeId ? "font-medium" : "text-white/80"
+                              }`}
+                            >
+                              {c.pinned && <LuPin aria-label="مثبّتة" className="shrink-0 text-xs" />}
+                              <span className="truncate">{c.title || "محادثة جديدة"}</span>
+                            </button>
+                            <span className="flex opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                              <button
+                                type="button"
+                                aria-label={c.pinned ? "إلغاء التثبيت" : "تثبيت"}
+                                title={c.pinned ? "إلغاء التثبيت" : "تثبيت"}
+                                onClick={() => patchChat(c.id, { pinned: !c.pinned })}
+                                className={iconBtn}
+                              >
+                                {c.pinned ? <LuPinOff /> : <LuPin />}
+                              </button>
+                              <button type="button" aria-label="تعديل الاسم" title="تعديل الاسم" onClick={() => startRename(c)} className={iconBtn}>
+                                <LuPencil />
+                              </button>
+                              <button
+                                type="button"
+                                aria-label="حذف"
+                                title="حذف"
+                                onClick={() => {
+                                  setRenamingId(null);
+                                  setDeletingId(c.id);
+                                }}
+                                className={iconBtn}
+                              >
+                                <LuTrash2 />
+                              </button>
+                            </span>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+              </ul>
+            </nav>
+          )}
 
           <p className="mt-6 rounded-xl bg-white/10 p-4 text-sm leading-7 text-white/80">
             المساعد لا يقدّم تشخيصًا ولا يغني عن مختص. في الطوارئ اتصل بالإسعاف <b>123</b>، وللدعم: <b>16023</b> أو{" "}
