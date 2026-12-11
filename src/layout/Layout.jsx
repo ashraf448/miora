@@ -35,7 +35,8 @@ export default function Layout() {
       )}
       {!isAdmin && <Navbar />}
       <div className="flex-1">
-        <Suspense fallback={<PageLoader compact />}>
+        {/* min-h-screen keeps the footer below the fold until the page chunk arrives (avoids a layout shift) */}
+        <Suspense fallback={<div className="min-h-screen"><PageLoader compact /></div>}>
           <Outlet />
         </Suspense>
       </div>
