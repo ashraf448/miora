@@ -15,7 +15,7 @@ import useDocumentTitle from "../../hooks/useDocumentTitle";
 import { Reveal, SectionHeading, Stagger, StaggerItem } from "../../common/Motion/Reveal";
 import VideoFacade from "../../common/VideoFacade/VideoFacade";
 
-const INTRO_VIDEO_ID = "";
+const INTRO_VIDEO_ID = "jYpVVBrNXmI";
 
 const tools = [
   { id: "mood", title: "فهم حالتك المزاجية", text: "خد لحظة للتأمل في مشاعرك الحالية وفهم ما قد تحتاج إليه.", icon: FaRegHeart, tone: "bg-(--color-accent-blue) text-(--color-primary)" },
