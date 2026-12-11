@@ -1,188 +1,12 @@
-// import { useEffect, useRef, useState } from "react";
-// import "./Ai.css";
-// import { LuLeaf } from "react-icons/lu";
-// import { FaArrowLeftLong } from "react-icons/fa6";
-
-// const starters = [
-//   "إزاي أتعامل مع التوتر؟",
-//   "عايز أفهم مشاعري بشكل أفضل.",
-//   "إيه العادات اللي ممكن تساعدني أنام بشكل أفضل؟",
-//   "إزاي أطلب الدعم لما أحتاجه؟",
-// ];
-
-// function replyTo(text) {
-//   const value = text.toLowerCase();
-
-//   if (value.includes("توتر") || value.includes("قلق") || value.includes("ضغط")) {
-//     return "التوتر إشارة إن جسمك يطلب تهدئة، مش دليل فشل. جرّب دقيقة تنفس، واختر مهمة واحدة صغيرة. لو حابب نكمّل، احكي إيه أقرب مصدر ضغط دلوقتي.";
-//   }
-//   if (value.includes("نوم") || value.includes("أرق") || value.includes("سهر")) {
-//     return "النوم يتحسن بعادات صغيرة: خفّف الإضاءة، وابتعد عن الشاشة قبل النوم إن قدرت. مفيش ليلة مثالية. تقدر تبدأ بعادة واحدة الليلة.";
-//   }
-//   if (value.includes("دعم") || value.includes("مساعدة") || value.includes("وحد")) {
-//     return "طلب الدعم شجاعة. ابدأ بجملة بسيطة مع شخص تثق به: «أمر بفترة صعبة وأحتاج من يسمعني». ولو الأمر أثقل من كده، المختص خيار مناسب.";
-//   }
-//   if (value.includes("مشاعر") || value.includes("حزين") || value.includes("زعلان")) {
-//     return "تسمية الشعور خطوة أولى. اسأل نفسك بهدوء: إيه أقرب كلمة لما أحسّه الآن؟ ممكن تكتبها في المذكرة من غير ما تحاول تغيّرها فورًا.";
-//   }
-//   if (value.includes("إدمان") || value.includes("عادة") || value.includes("سيجارة") || value.includes("موبايل")) {
-//     return "فهم العادة أهم من محاربتها بعنف. لاحظ إيه اللي بيسبق الرغبة: ملل، ضغط، وحدة. ولو الموضوع متعلق بمواد أو انسحاب، خط 16023 متاح وسرّي.";
-//   }
-
-//   return "أنا هنا لأسمعك. احكِ بجملة واحدة عما يشغلك الآن، أو اختَر سؤالًا من الاقتراحات. المساحة دي للتأمل والدعم العام، ومش بديل عن مختص.";
-// }
-
-// export default function Ai() {
-//   const [draft, setDraft] = useState("");
-//   const [messages, setMessages] = useState([
-//     {
-//       role: "assistant",
-//       text: "أهلًا، أنا هنا لأسمعك. تقدر تبدأ بما يشغلك، أو تختار سؤالًا جاهزًا.",
-//     },
-//   ]);
-//   const listRef = useRef(null);
-
-//   useEffect(() => {
-//     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
-//   }, [messages]);
-
-//   const send = (text) => {
-//     const content = text.trim();
-//     if (!content) return;
-
-//     setMessages((prev) => [
-//       ...prev,
-//       { role: "user", text: content },
-//       { role: "assistant", text: replyTo(content) },
-//     ]);
-//     setDraft("");
-//   };
-
-//   const handleSend = (e) => {
-//     e.preventDefault();
-//     send(draft);
-//   };
-
-//   return (
-//     <main className="Ai container mx-auto px-4 py-8">
-//       <section
-//         className="grid overflow-hidden rounded-3xl bg-(--color-surface) shadow-(--shadow-card) md:grid-cols-[minmax(0,1fr)_260px]"
-//         aria-label="المساعد الذكي"
-//       >
-//         <div className="flex min-h-[70vh] flex-col">
-//           <div className="flex items-center justify-between border-b border-(--color-border) px-6 py-4 text-sm">
-//             <h2 className="font-bold">مساحة للحوار</h2>
-//             <a href="tel:16023" className="font-medium text-(--color-primary) hover:underline">
-//               الدعم: 16023
-//             </a>
-//           </div>
-
-//           <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-6 py-8">
-//             {messages.length <= 1 && (
-//               <div className="mb-6 text-center">
-//                 <LuLeaf className="mx-auto text-3xl text-(--color-primary)" />
-//                 <h3 className="mt-5 text-3xl font-bold md:text-5xl">أهلًا، أنا هنا لأسمعك</h3>
-//                 <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-(--color-muted)">
-//                   واجهة داعمة لترتيب الأفكار واستكشاف خطوات عامة. ليست تشخيصًا طبيًا.
-//                 </p>
-//               </div>
-//             )}
-
-//             {messages.map((message, index) => (
-//               <div
-//                 key={`${message.role}-${index}`}
-//                 className={`max-w-[85%] rounded-2xl px-4 py-3 leading-7 animate-slide-in ${
-//                   message.role === "user"
-//                     ? "ms-auto bg-(--color-primary) text-white"
-//                     : "bg-(--color-background) text-(--color-ink)"
-//                 }`}
-//               >
-//                 {message.text}
-//               </div>
-//             ))}
-
-//             {messages.length <= 1 && (
-//               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-//                 {starters.map((question) => (
-//                   <li key={question}>
-//                     <button
-//                       type="button"
-//                       onClick={() => send(question)}
-//                       className="hover-lift flex w-full items-center justify-between gap-3 rounded-xl border border-(--color-border) bg-(--color-background) px-4 py-4 text-end text-base transition hover:border-(--color-primary) hover:text-(--color-primary)"
-//                     >
-//                       <FaArrowLeftLong className="shrink-0" />
-//                       <span>{question}</span>
-//                     </button>
-//                   </li>
-//                 ))}
-//               </ul>
-//             )}
-//           </div>
-
-//           <form
-//             onSubmit={handleSend}
-//             className="flex items-end gap-4 border-t border-(--color-border) px-6 py-5"
-//           >
-//             <div className="flex-1">
-//               <label htmlFor="chat-message" className="block text-base text-(--color-muted)">
-//                 اكتب ما يدور في بالك
-//               </label>
-//               <textarea
-//                 id="chat-message"
-//                 rows={2}
-//                 value={draft}
-//                 onChange={(e) => setDraft(e.target.value)}
-//                 placeholder="اكتب رسالتك هنا..."
-//                 className="mt-2 w-full resize-none rounded-lg bg-(--color-background) p-3 text-base outline-none placeholder:text-(--color-muted) keyboard:ring-1 keyboard:ring-(--color-primary)"
-//               />
-//             </div>
-//             <button
-//               type="submit"
-//               disabled={!draft.trim()}
-//               className="flex shrink-0 items-center gap-2 rounded-xl bg-(--color-primary) px-5 py-3 text-base font-medium text-white shadow-(--shadow-lift) transition hover:bg-(--color-primary-dark) disabled:pointer-events-none disabled:opacity-40"
-//             >
-//               إرسال
-//               <FaArrowLeftLong />
-//             </button>
-//           </form>
-//         </div>
-
-//         <aside className="bg-(--color-sidebar) p-6 text-white">
-//           <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10">
-//             <LuLeaf />
-//           </span>
-//           <h1 className="mt-6 text-lg font-bold">مساعد ميورا</h1>
-//           <p className="mt-3 text-base leading-6 text-white/70">
-//             مساحة تجريبية لترتيب الأفكار. للمواد والإدمان يمكن الاتصال بخط 16023 مجانًا وبسرية.
-//           </p>
-//           <button
-//             type="button"
-//             onClick={() => {
-//               setMessages([
-//                 {
-//                   role: "assistant",
-//                   text: "بدأت محادثة جديدة. أنا هنا لما تحتاج.",
-//                 },
-//               ]);
-//               setDraft("");
-//             }}
-//             className="mt-5 flex w-full items-center justify-center rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-base font-medium transition hover:bg-white/20"
-//           >
-//             محادثة جديدة
-//           </button>
-//         </aside>
-//       </section>
-//     </main>
-//   );
-// }
 
 
 import { useEffect, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { LuLeaf } from "react-icons/lu";
 import { FaArrowLeftLong, FaPhone } from "react-icons/fa6";
-import { getAssistantReply, starterQuestions } from "../../data/assistant";
+import { starterQuestions } from "../../data/assistant";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 const makeId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -212,15 +36,51 @@ function Message({ m }) {
       className={`flex w-full min-w-0 ${isUser ? "justify-start" : "justify-end"}`}
     >
       <div
-        className={`w-fit min-w-0 max-w-[88%] rounded-2xl px-4 py-3 text-base leading-8 sm:max-w-[75%] ${
-          isUser
-            ? "rounded-ss-md bg-(--color-primary) text-white"
-            : m.crisis
-              ? "rounded-se-md border border-red-200 bg-red-50 text-(--color-ink)"
-              : "rounded-se-md bg-(--color-background) text-(--color-ink)"
-        }`}
+        className={`w-fit min-w-0 max-w-[88%] rounded-2xl px-4 py-3 text-base leading-8 sm:max-w-[75%] ${isUser
+          ? "rounded-ss-md bg-(--color-primary) text-white"
+          : m.crisis
+            ? "rounded-se-md border border-red-200 bg-red-50 text-(--color-ink)"
+            : "rounded-se-md bg-(--color-background) text-(--color-ink)"
+          }`}
       >
-        <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.text}</p>
+        {m.role === "assistant" ? (
+          <div className="[overflow-wrap:anywhere] [&_p]:mb-3 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:ps-5 [&_ol]:ps-5 [&_li]:mb-2 [&_strong]:font-bold [&_h1]:font-bold [&_h2]:font-bold [&_h3]:font-bold [&_a]:underline">
+            <ReactMarkdown>{m.text}</ReactMarkdown>
+          </div>
+        ) : (
+          <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+            {m.text}
+          </p>
+        )}
+
+        {m.sources?.length > 0 && !m.crisis && (
+          <div className="mt-4 border-t border-(--color-border) pt-3">
+            <h4 className="mb-2 text-sm font-bold">
+              المصادر والمراجع
+            </h4>
+
+            <ul className="space-y-2 text-sm">
+              {m.sources.map((source, index) => (
+                <li key={index} className="[overflow-wrap:anywhere]">
+                  {source.url && /^https?:\/\//i.test(source.url) ? (
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-(--color-primary) hover:underline"
+                    >
+                      {index + 1}. {source.title || source.url}
+                    </a>
+                  ) : (
+                    <span>
+                      {index + 1}. {source.title || source.source || "مصدر"}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {m.tips?.length > 0 && (
           <ul className="mt-3 space-y-2 text-[15px] leading-7">
@@ -267,7 +127,8 @@ export default function Ai() {
   const [messages, setMessages] = useState([]);
   const [typing, setTyping] = useState(false);
   const scrollRef = useRef(null);
-  const timerRef = useRef(null);
+  const requestRef = useRef(null);
+  const sessionRef = useRef(null);
   const textareaRef = useRef(null);
 
   // تمرير تلقائي لآخر رسالة
@@ -275,26 +136,93 @@ export default function Ai() {
     const el = scrollRef.current;
     el?.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, typing]);
-
-  // تنظيف المؤقّت عند مغادرة الصفحة
-  useEffect(() => () => clearTimeout(timerRef.current), []);
-
-  const send = (raw) => {
+  // إلغاء الطلب عند مغادرة الصفحة
+  useEffect(() => {
+    return () => {
+      requestRef.current?.abort();
+      requestRef.current = null;
+    };
+  }, []);
+  const send = async (raw) => {
     const text = raw.trim();
-    if (!text || typing) return;
 
-    setMessages((prev) => [...prev, { id: makeId(), role: "user", text }]);
+    if (!text || typing || requestRef.current) return;
+
+    if (!sessionRef.current) {
+      sessionRef.current = crypto.randomUUID();
+    }
+
+    const controller = new AbortController();
+    requestRef.current = controller;
+
+    setMessages((prev) => [
+      ...prev,
+      { id: makeId(), role: "user", text },
+    ]);
+
     setMessage("");
     setTyping(true);
 
-    const reply = getAssistantReply(text);
-    timerRef.current = setTimeout(
-      () => {
-        setMessages((prev) => [...prev, { id: makeId(), role: "assistant", ...reply }]);
+    try {
+      const response = await fetch("/ai-api/chat", {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          question: text,
+          session_id: sessionRef.current,
+        }),
+
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (requestRef.current !== controller) return;
+
+      sessionRef.current = data.session_id;
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: makeId(),
+          role: "assistant",
+          text: data.answer,
+          crisis: data.route === "crisis",
+          sources: data.sources || [],
+        },
+      ]);
+
+    } catch (error) {
+      if (
+        error.name !== "AbortError" &&
+        requestRef.current === controller
+      ) {
+        console.error("AI request failed:", error);
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: makeId(),
+            role: "assistant",
+            text: "حدث خطأ أثناء الاتصال بالمساعد. حاول مرة أخرى.",
+          },
+        ]);
+      }
+
+    } finally {
+      if (requestRef.current === controller) {
+        requestRef.current = null;
         setTyping(false);
-      },
-      reply.crisis ? 500 : 900 + Math.min(text.length * 8, 900)
-    );
+      }
+    }
   };
 
   const handleSend = (e) => {
@@ -303,10 +231,15 @@ export default function Ai() {
   };
 
   const reset = () => {
-    clearTimeout(timerRef.current);
+    requestRef.current?.abort();
+    requestRef.current = null;
+
+    sessionRef.current = null;
+
     setMessages([]);
     setMessage("");
     setTyping(false);
+
     textareaRef.current?.focus();
   };
 
