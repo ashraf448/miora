@@ -140,7 +140,6 @@ export default function Navbar() {
 
         <div className="flex items-center gap-2">
           {currentUser ? (
-<<<<<<< HEAD
             <Link
               to="/account"
               onMouseEnter={() => preloadRoute("/account")}
@@ -154,36 +153,6 @@ export default function Navbar() {
                 <MdOutlinePerson aria-hidden="true" />
               )}
             </Link>
-=======
-            <div className="flex items-center gap-2">
-              <Link
-                to="/account"
-                onMouseEnter={() => preloadRoute("/account")}
-                aria-label="حسابي"
-                title="حسابي"
-                className="flex items-center gap-2"
-              >
-                <span
-                  aria-hidden="true"
-                  className="grid h-9 w-9 place-items-center rounded-full bg-(--color-primary) text-base font-bold text-white"
-                >
-                  {firstName?.[0] ?? "م"}
-                </span>
-                <span className="hidden text-[15px] font-medium text-(--color-ink) xl:block">
-                  أهلًا، {firstName}
-                </span>
-              </Link>
-              <button
-                type="button"
-                onClick={logout}
-                aria-label="تسجيل الخروج"
-                title="تسجيل الخروج"
-                className="grid h-9 w-9 place-items-center rounded-full text-xl text-(--color-muted) transition hover:bg-(--color-primary-soft) hover:text-(--color-primary)"
-              >
-                <MdLogout />
-              </button>
-            </div>
->>>>>>> c452886 (update journal)
           ) : (
             <div className="hidden items-center gap-1 sm:flex">
               <Link
