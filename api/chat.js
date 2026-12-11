@@ -1,4 +1,19 @@
 /* global process */
+const DAILY_LIMIT = 20;
+// shortcut: counts live in memory per serverless instance, so the limit is approximate and resets on cold starts; upgrade to Vercel KV/Upstash for a hard limit.
+const usage = new Map();
+
+function overLimit(ip) {
+  const day = new Date().toISOString().slice(0, 10);
+  const entry = usage.get(ip);
+  if (!entry || entry.day !== day) {
+    usage.set(ip, { day, count: 1 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > DAILY_LIMIT;
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -20,6 +35,11 @@ export default async function handler(req, res) {
     session_id.length > 100
   ) {
     return res.status(400).json({ error: "Invalid request" });
+  }
+
+  const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
+  if (overLimit(ip)) {
+    return res.status(429).json({ error: "Daily limit reached" });
   }
 
   try {
