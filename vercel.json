@@ -1,6 +1,16 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "http://13.63.133.150/:path*" }
+    {
+      "source": "/ai-api/chat",
+      "destination": "/api/chat"
+    },
+    {
+      "source": "/api/:path((?!chat$).*)",
+      "destination": "http://13.63.133.150/:path"
+    },
+    {
+      "source": "/((?!api/|ai-api/).*)",
+      "destination": "/index.html"
+    }
   ]
 }
-

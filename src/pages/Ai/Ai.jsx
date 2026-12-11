@@ -169,6 +169,19 @@ export default function Ai() {
 
         headers: {
           "Content-Type": "application/json",
+          ...(import.meta.env.PROD
+            ? {
+              "x-demo-password":
+                sessionStorage.getItem("demo_password") ||
+                (() => {
+                  const password = window.prompt("أدخل كلمة مرور التجربة") || "";
+                  if (password) {
+                    sessionStorage.setItem("demo_password", password);
+                  }
+                  return password;
+                })(),
+            }
+            : {}),
         },
 
         body: JSON.stringify({
@@ -178,6 +191,12 @@ export default function Ai() {
 
         signal: controller.signal,
       });
+
+      if (response.status === 401 && import.meta.env.PROD) {
+        sessionStorage.removeItem("demo_password");
+        window.alert("كلمة مرور التجربة غير صحيحة، حاول مرة أخرى.");
+        throw new Error("Invalid demo password");
+      }
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
