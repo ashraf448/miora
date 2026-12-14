@@ -1,21 +1,21 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { FaArrowRightLong } from "react-icons/fa6";
-import { videos } from "../../data/videos";
-import { addictionVideos } from "../../data/addictionVideos";
+import { useVideoLibraries } from "../../hooks/usePublicContent";
+import PageLoader from "../../common/PageLoader";
 import VideoFacade from "../../common/VideoFacade/VideoFacade";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 import ErrorPage from "../../common/ErrorPage/ErrorPage";
 import DisclaimerNote from "./DisclaimerNote";
 import MediaCard from "./MediaCard";
 
-const catalog = [...videos, ...addictionVideos];
-
 export default function MediaPage() {
   const { id } = useParams();
   const [params] = useSearchParams();
+  const { all: catalog, isPending } = useVideoLibraries();
   const item = catalog.find((entry) => entry.id === id);
   useDocumentTitle(item?.title ?? "المحتوى التوعوي");
 
+  if (isPending) return <div className="min-h-screen"><PageLoader compact /></div>;
   if (!item) return <ErrorPage notFound />;
 
   const paragraphs = (item.details ?? item.description).split(/\n\s*\n/);
