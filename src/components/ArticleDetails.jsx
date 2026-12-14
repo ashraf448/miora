@@ -137,7 +137,8 @@ import { Link, useParams } from "react-router-dom";
 import { motion, useScroll, useSpring } from "framer-motion";
 import toast from "react-hot-toast";
 import { FaBookmark, FaRegBookmark, FaArrowRightLong, FaArrowLeftLong, FaLink } from "react-icons/fa6";
-import { articles } from "../data/articles";
+import usePublicContent from "../hooks/usePublicContent";
+import PageLoader from "../common/PageLoader";
 import useLocalStorage from "../hooks/useLocalStorage";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import ArticleCover from "../common/ArticleCover";
@@ -145,6 +146,7 @@ import { Reveal } from "../common/Motion/Reveal";
 
 export default function ArticleDetails() {
   const { id } = useParams();
+  const { items: articles, isPending } = usePublicContent("articles");
   const index = articles.findIndex((item) => item.id === id);
   const article = articles[index];
 
@@ -162,7 +164,7 @@ export default function ArticleDetails() {
     const same = articles.filter((a) => a.id !== article.id && a.category === article.category);
     const rest = articles.filter((a) => a.id !== article.id && a.category !== article.category);
     return [...same, ...rest].slice(0, 3);
-  }, [article]);
+  }, [article, articles]);
 
   const prev = articles[index - 1];
   const next = articles[index + 1];
@@ -185,6 +187,8 @@ export default function ArticleDetails() {
       if (e?.name !== "AbortError") toast.error("تعذّر نسخ الرابط");
     }
   };
+
+  if (isPending) return <div className="min-h-screen"><PageLoader compact /></div>;
 
   if (!article) {
     return (

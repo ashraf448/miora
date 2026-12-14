@@ -2,7 +2,8 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiChevronDown } from "react-icons/fi";
 import { FaPhone } from "react-icons/fa6";
-import { faq, hotlines } from "../../data/faq";
+import { hotlines } from "../../data/faq";
+import usePublicContent from "../../hooks/usePublicContent";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 import { Reveal, Stagger, StaggerItem } from "../../common/Motion/Reveal";
 
@@ -36,6 +37,7 @@ function Item({ q, a }) {
 
 export default function Help() {
   useDocumentTitle("المساعدة والأسئلة");
+  const { items: faq } = usePublicContent("faq");
   return (
     <main className="mx-auto w-full container px-6 pb-24 pt-16">
       <header className="text-center">

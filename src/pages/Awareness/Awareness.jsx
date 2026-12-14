@@ -379,9 +379,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { IoSearch } from "react-icons/io5";
 import { FaBookmark, FaRegBookmark } from "react-icons/fa6";
-import { articles } from "../../data/articles";
-import { videos } from "../../data/videos";
-import { addictionVideos } from "../../data/addictionVideos";
+import usePublicContent, { useVideoLibraries } from "../../hooks/usePublicContent";
+import PageLoader from "../../common/PageLoader";
 import useLocalStorage from "../../hooks/useLocalStorage";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 import ArticleCover from "../../common/ArticleCover";
@@ -393,13 +392,16 @@ import { contentTabs, countText } from "./tabsConfig";
 
 const ALL = "الكل";
 const SAVED = "المحفوظة";
-const mediaByType = { videos, addiction: addictionVideos };
 const topicsOf = (items) => [...new Set(items.map((item) => item.topic))];
-const articleCategories = [...new Set(articles.map((a) => a.category))];
 const matches = (text, needle) => !needle || normalizeArabic(text).includes(needle);
 
 export default function Awareness() {
   useDocumentTitle("المحتوى التوعوي");
+
+  const { items: articles, isPending: articlesPending } = usePublicContent("articles");
+  const { videos, addictionVideos, isPending: videosPending } = useVideoLibraries();
+  const mediaByType = { videos, addiction: addictionVideos };
+  const articleCategories = useMemo(() => [...new Set(articles.map((a) => a.category).filter(Boolean))], [articles]);
 
   const [params, setParams] = useSearchParams();
   const tab = contentTabs.find((t) => t.id === params.get("type")) ?? contentTabs[0];
@@ -431,7 +433,7 @@ export default function Awareness() {
           activeCategory === ALL || (activeCategory === SAVED ? bookmarks.includes(a.id) : a.category === activeCategory);
         return matchesCategory && matches(`${a.title} ${a.description} ${a.category}`, needle);
       }),
-    [needle, activeCategory, bookmarks]
+    [articles, needle, activeCategory, bookmarks]
   );
 
   const filteredMedia = (mediaByType[type] ?? []).filter(
@@ -444,6 +446,8 @@ export default function Awareness() {
   const noMedia = type !== "articles" && mediaByType[type].length === 0;
   const categoryChips =
     type === "articles" ? [ALL, ...articleCategories, SAVED] : [ALL, ...topicsOf(mediaByType[type])];
+
+  if (articlesPending || videosPending) return <div className="min-h-screen"><PageLoader compact /></div>;
 
   return (
     <main>
