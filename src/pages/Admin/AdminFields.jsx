@@ -1,10 +1,27 @@
+import { useState } from "react";
 import { useFieldArray, useController } from "react-hook-form";
 import toast from "react-hot-toast";
 import { LuPlus, LuTrash2, LuUpload } from "react-icons/lu";
+import { api } from "../../zustand/AuthSlice";
 import { Select } from "./AdminParts";
 import { cardClass, inputClass } from "./adminStyles";
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 15 * 1024 * 1024; // before compression; the server accepts 5MB after it
+const MAX_EDGE = 1600;
+const WEBP_QUALITY = 0.85;
+
+// Shrink to MAX_EDGE and re-encode as WebP; keep the original if that is not smaller.
+async function compressImage(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", WEBP_QUALITY));
+  return blob && blob.size < file.size ? blob : file;
+}
 
 function Label({ id, label, error, children }) {
   return (
@@ -68,29 +85,47 @@ function SectionsField({ field, register, control, errors }) {
 function ImageField({ field, control }) {
   const { field: input } = useController({ name: field.name, control });
 
-  const pick = (e) => {
+  const [uploading, setUploading] = useState(false);
+
+  const pick = async (e) => {
     const file = e.target.files[0];
+    e.target.value = "";
     if (!file) return;
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error("حجم الصورة أكبر من 5 ميجا.");
+      toast.error("حجم الصورة أكبر من 15 ميجا.");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => input.onChange(reader.result);
-    reader.readAsDataURL(file);
+    setUploading(true);
+    try {
+      const image = await compressImage(file);
+      if (image.size > 5 * 1024 * 1024) {
+        toast.error("الصورة كبيرة حتى بعد الضغط، اختر صورة أصغر.");
+        return;
+      }
+      const body = new FormData();
+      body.append("image", image, image.name || "cover.webp");
+      // Content-Type undefined: let the browser set the multipart boundary (the api default is JSON).
+      const { data } = await api.post("/admin/upload", body, { headers: { "Content-Type": undefined } });
+      input.onChange(data.url);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "تعذّر رفع الصورة، حاول مرة أخرى.");
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
     <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-dashed border-(--color-primary) bg-(--color-primary-soft) bg-cover bg-center px-4 py-7 text-center" style={input.value ? { backgroundImage: `url(${input.value})` } : undefined}>
-      {!input.value && (
+      {uploading && <span className="text-[13px] font-bold text-(--color-primary)">جارٍ رفع الصورة...</span>}
+      {!uploading && !input.value && (
         <>
           <LuUpload className="text-3xl text-(--color-primary)" />
           <span className="text-[13px] font-bold text-(--color-primary)">اسحب الصورة هنا أو اضغط للرفع</span>
-          <span className="text-xs text-(--color-muted)">PNG أو JPG حتى 5 ميجا</span>
+          <span className="text-xs text-(--color-muted)">PNG أو JPG أو WebP، تُضغط تلقائياً بدون فقد ملحوظ في الجودة</span>
         </>
       )}
-      {input.value && <span className="h-24" />}
-      <input type="file" accept="image/png,image/jpeg" onChange={pick} className="sr-only" aria-label={field.label} />
+      {!uploading && input.value && <span className="h-24" />}
+      <input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={pick} className="sr-only" aria-label={field.label} />
     </label>
   );
 }
