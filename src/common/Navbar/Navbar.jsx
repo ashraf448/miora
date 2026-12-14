@@ -77,7 +77,7 @@ export default function Navbar() {
   const headerRef = useRef(null);
 
   const currentUser = useAuth((s) => s.currentUser);
-  const avatar = useAuth((s) => s.avatar);
+  const avatar = useAuth((s) => s.currentUser?.avatar);
   const logout = useAuth((s) => s.logoutHandler);
 
   // ظل أقوى لما المستخدم ينزل بالصفحة
