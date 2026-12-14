@@ -68,7 +68,6 @@ const useAuth = create((set) => ({
   // =========================
 
   currentUser: null,
-  avatar: localStorage.getItem("miora-avatar"),
   isPendingRegister: false,
   isPendingLogin: false,
   isPendingReset: false,
@@ -272,14 +271,19 @@ const useAuth = create((set) => ({
   // LOGOUT
   // =========================
 
-  setAvatar: (avatar) => {
+  // الصورة بتتخزن على Cloudinary والباك بيحفظ الرابط في حساب المستخدم (بترجع مع /user/profile)
+  setAvatar: async (dataUrl) => {
     try {
-      localStorage.setItem("miora-avatar", avatar);
-    } catch {
-      toast.error("تعذّر حفظ الصورة على هذا المتصفح.");
-      return;
+      const body = new FormData();
+      body.append("image", await (await fetch(dataUrl)).blob(), "avatar.jpg");
+      // Content-Type undefined: the browser sets the multipart boundary (the api default is JSON)
+      const { data } = await api.post("/user/avatar", body, { headers: { "Content-Type": undefined } });
+      set((state) => ({ currentUser: { ...state.currentUser, avatar: data.url } }));
+      return true;
+    } catch (error) {
+      toast.error(error.response?.data?.message || "تعذّر حفظ الصورة، حاول مرة أخرى.");
+      return false;
     }
-    set({ avatar });
   },
 
   logoutHandler: () => {

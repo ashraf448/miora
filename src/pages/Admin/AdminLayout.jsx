@@ -29,7 +29,7 @@ export default function AdminLayout() {
   const { resource } = useParams();
   const navigate = useNavigate();
   const currentUser = useAuth((s) => s.currentUser);
-  const avatar = useAuth((s) => s.avatar);
+  const avatar = useAuth((s) => s.currentUser?.avatar);
   const pending = useAuth((s) => s.isPendingCurrentUser);
   const logout = useAuth((s) => s.logoutHandler);
   const [menuOpen, setMenuOpen] = useState(false);

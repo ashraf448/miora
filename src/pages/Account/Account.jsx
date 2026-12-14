@@ -89,7 +89,7 @@ function PasswordField({ id, label, placeholder, value, onChange, minLength, chi
 
 function AccountSettings({ user }) {
   const logout = useAuth((s) => s.logoutHandler);
-  const avatar = useAuth((s) => s.avatar);
+  const avatar = useAuth((s) => s.currentUser?.avatar);
   const setAvatar = useAuth((s) => s.setAvatar);
   const navigate = useNavigate();
   const initialName = user.userName || [user.firstName, user.lastName].filter(Boolean).join(" ") || "صديق ميورا";
@@ -137,8 +137,8 @@ function AccountSettings({ user }) {
     reader.readAsDataURL(file);
   };
 
-  const saveAvatar = (dataUrl) => {
-    setAvatar(dataUrl);
+  const saveAvatar = async (dataUrl) => {
+    if (!(await setAvatar(dataUrl))) return;
     setCropSrc(null);
     toast.success("تم تحديث الصورة الشخصية");
   };
